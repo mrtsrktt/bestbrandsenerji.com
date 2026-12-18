@@ -34,6 +34,7 @@ const safeDecode = (segment: string): string => {
 
 export const App: React.FC = () => {
   const [isRevealed, setIsRevealed] = useState<boolean>(false);
+  const [isPreloaderDone, setIsPreloaderDone] = useState<boolean>(false);
   const path = window.location.pathname.replace(/\/+$/, '');
   const segments = path === '' ? [] : path.slice(1).split('/');
 
@@ -64,6 +65,10 @@ export const App: React.FC = () => {
 
   const handleReveal = useCallback(() => {
     setIsRevealed(true);
+  }, []);
+
+  const handlePreloaderComplete = useCallback(() => {
+    setIsPreloaderDone(true);
   }, []);
 
   const showFooter =
@@ -102,11 +107,11 @@ export const App: React.FC = () => {
         <DisclosurePage slug={disclosureSlug} />
       ) : isHomePage ? (
         <>
-          <Preloader onReveal={handleReveal} />
+          <Preloader onReveal={handleReveal} onComplete={handlePreloaderComplete} />
           <main id="main-content">
             <HeroVideo readyToPlay={isRevealed} />
             <KeyFigures />
-            <NetworkMap />
+            <NetworkMap ready={isPreloaderDone} />
             <PressRoom />
             <InvestorRelations />
             <StockTicker />

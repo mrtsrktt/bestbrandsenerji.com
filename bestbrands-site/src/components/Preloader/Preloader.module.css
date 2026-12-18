@@ -26,6 +26,8 @@
   z-index: 2;
   pointer-events: none;
   will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 .preloaderBackdrop {
@@ -37,25 +39,39 @@
   z-index: 1;
   pointer-events: none;
   will-change: opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
-/* 3. Logo Kapsayıcısı: Ekranın tam ortasında konumlanır */
+/* 3. Logo Kapsayıcısı: Ekranın tam ortasında 600:299 tuval oranında konumlanır */
 .logoWrapper {
   position: relative;
   z-index: 3;
   width: clamp(288px, 28.8vw, 432px);
   aspect-ratio: 600 / 299;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   pointer-events: none;
+  contain: layout style;
 }
 
-.logoSvg {
+/* Tipografiyi x=365/600 sağ sınırından temizce kırpan katman */
+.typoClip {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 39.1667% 0 0);
+  overflow: hidden;
+}
+
+.logoLayer {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  max-width: none;
+  object-fit: contain;
   display: block;
-  overflow: visible;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 /* Global scroll kilidi */

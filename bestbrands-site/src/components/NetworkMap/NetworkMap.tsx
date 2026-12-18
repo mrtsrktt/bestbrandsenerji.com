@@ -322,7 +322,7 @@ function Symbol({ type }: Pick<LocationItem, 'type'>) {
   );
 }
 
-export function NetworkMap() {
+export function NetworkMap({ ready = true }: { ready?: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const pinsRef = useRef<Array<HTMLButtonElement | null>>([]);
@@ -436,6 +436,7 @@ export function NetworkMap() {
   }, [selectedLocation, closeCard]);
 
   useEffect(() => {
+    if (!ready) return;
     const host = canvasHostRef.current,
       section = sectionRef.current;
     if (!host || !section) return;
@@ -776,7 +777,7 @@ export function NetworkMap() {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [ready]);
 
   return (
     <section ref={sectionRef} className={styles.section} id="yatirim-agimiz" aria-label="Türkiye yatırım haritası">
@@ -784,12 +785,12 @@ export function NetworkMap() {
       <video
         ref={filmRef}
         className={styles.earthFilm}
-        src="/assets/nasa-earth-intro.mp4"
-        autoPlay
+        src={ready ? '/assets/nasa-earth-intro.mp4' : undefined}
+        autoPlay={ready}
         muted
         loop
         playsInline
-        preload="auto"
+        preload={ready ? 'auto' : 'none'}
         onCanPlay={() => setFilmReady(true)}
         aria-hidden="true"
       />

@@ -105,6 +105,7 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ readyToPlay = true }) => {
           ref={videoRef}
           src={siteConfig.hero.videoSrc}
           poster={siteConfig.hero.posterSrc}
+          preload={readyToPlay ? 'auto' : 'metadata'}
           className={styles.videoElement}
           muted={siteConfig.hero.playbackSettings.muted}
           playsInline={siteConfig.hero.playbackSettings.playsInline}
