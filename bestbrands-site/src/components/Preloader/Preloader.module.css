@@ -74,6 +74,10 @@
   backface-visibility: hidden;
 }
 
+.emblemLayer {
+  transform-origin: 78.5833% 50.1672%;
+}
+
 /* Global scroll kilidi */
 :global(html.preloader-active) {
   height: 100%;

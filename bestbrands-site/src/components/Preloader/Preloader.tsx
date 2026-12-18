@@ -50,18 +50,20 @@ export const Preloader: React.FC<PreloaderProps> = ({ onReveal, onComplete }) =>
     document.body.classList.add('scroll-locked');
     window.scrollTo(0, 0);
 
+    // Açılış sırasında kısa kare gecikmelerini yumuşat
+    gsap.ticker.lagSmoothing(500, 33);
+
     let cancelled = false;
     let raf1 = 0;
     let raf2 = 0;
     let tl: gsap.core.Timeline | null = null;
 
-    const fontsReady = document.fonts?.ready?.catch(() => {}) ?? Promise.resolve();
     const imagesReady = decodeWithTimeout(
       [typoBestRef.current, typoBrandsRef.current, typoSubRef.current, emblemRef.current],
       600,
     );
 
-    Promise.all([fontsReady, imagesReady]).then(() => {
+    imagesReady.then(() => {
       if (cancelled) return;
 
       // SVG dokuları GPU'ya yerleştikten sonra temiz bir karede zaman çizelgesini başlat
@@ -77,12 +79,6 @@ export const Preloader: React.FC<PreloaderProps> = ({ onReveal, onComplete }) =>
               document.body.classList.remove('scroll-locked');
               setIsVisible(false);
               onComplete?.();
-              if (window.location.hash) {
-                const targetId = decodeURIComponent(window.location.hash.slice(1));
-                requestAnimationFrame(() => {
-                  document.getElementById(targetId)?.scrollIntoView({ behavior: 'auto', block: 'start' });
-                });
-              }
             },
           });
 
@@ -130,12 +126,11 @@ export const Preloader: React.FC<PreloaderProps> = ({ onReveal, onComplete }) =>
               '-=0.15',
             )
 
-            // 4. Faz 3: Amblem merkezde hafifçe büyür ve yumuşakça kaybolur (471.5/600, 150/299).
+            // 4. Faz 3: Amblem merkezde hafifçe büyür ve yumuşakça kaybolur.
             .to(
               emblemRef.current,
               {
                 scale: 1.08,
-                transformOrigin: '78.5833% 50.1672%',
                 duration: 0.4,
                 ease: 'power1.out',
               },
@@ -241,7 +236,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onReveal, onComplete }) =>
           height={299}
           decoding="sync"
           fetchPriority="high"
-          className={styles.logoLayer}
+          className={`${styles.logoLayer} ${styles.emblemLayer}`}
         />
       </div>
 

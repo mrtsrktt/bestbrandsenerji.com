@@ -6,8 +6,10 @@ import 'lenis/dist/lenis.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function SmoothScroll() {
+export function SmoothScroll({ active = true }: { active?: boolean }) {
   useEffect(() => {
+    if (!active) return;
+
     const media = gsap.matchMedia();
     media.add('(min-width: 968px) and (prefers-reduced-motion: no-preference)', () => {
       // Stellar's root Lenis configuration. Interpolate the page itself so
@@ -15,14 +17,15 @@ export function SmoothScroll() {
       const lenis = new Lenis({
         autoRaf: false,
         duration: 0.85,
-        lerp: .085,
-        wheelMultiplier: .72,
+        lerp: 0.085,
+        wheelMultiplier: 0.72,
         smoothWheel: true,
         syncTouch: false,
         allowNestedScroll: true,
       });
       const syncLock = () => {
-        const locked = document.body.classList.contains('scroll-locked') ||
+        const locked =
+          document.body.classList.contains('scroll-locked') ||
           document.documentElement.classList.contains('preloader-active');
         if (locked && !lenis.isStopped) lenis.stop();
         if (!locked && lenis.isStopped) lenis.start();
@@ -47,7 +50,7 @@ export function SmoothScroll() {
       };
     });
     return () => media.revert();
-  }, []);
+  }, [active]);
 
   return null;
 }
