@@ -1,15 +1,22 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import styles from './KeyFigures.module.css';
 
-// Published portfolio totals and their scope are documented in
-// reference-analysis/stellar-statistics/ANALYSIS.md.
+// 2025 yılı gerçekleşen yıllık elektrik üretimi (2025 Yıllık Faaliyet Raporu, s. 27):
+// 81.821.799 kWh = 81.821,799 MWh.
+// 1. Hane eşdeğeri (yıllık 2.400 kWh tüketim varsayımıyla):
+//    81.821.799 / 2.400 = 34.092,42 -> yuvarlanmış: 34.100 hane.
+// 2. Tahmini yıllık şebeke emisyonu karşılığı (ETKB 2024 güneş ve rüzgâr birleşik marj faktörü: 0,6422 ton CO₂/MWh):
+//    81.821,799 MWh × 0,6422 ton CO₂/MWh = 52.545,96 ton CO₂ -> yuvarlanmış: 52.500 ton CO₂.
+//    Değerler tahminidir ve doğrulanmış emisyon azaltımını ifade etmez.
+// Kaynaklar:
+// - 2025 Yıllık Faaliyet Raporu (yerel PDF): /belgeler/arsiv/4f525b3a5ada2275.pdf
+// - ETKB Emisyon Faktörü: https://www.enerji.gov.tr/evced-cevre-ve-iklim-turkiye-ulusal-elektrik-sebekesi-emisyon-faktoru
+// - Hane tüketimi referansı: https://enerji.gov.tr/haber-detay?id=31679
 const figures = [
-  { value: '50,63', unit: ' MW', label: 'Toplam kurulu güç' },
-  { value: '6', label: 'İlde güneş enerjisi üretimi' },
-  { value: '95,4', unit: ' milyon', label: 'kWh yıllık ortalama üretim' },
-  { value: '791', unit: ' bin', label: 'm² GES yerleşim alanı' },
-  { value: '2018', label: 'Kuruluş yılı' },
-  { value: '14', label: 'Planlanan araç muayene istasyonu', detail: 'Hedeflenen başlangıç: Ağustos 2027' },
+  { value: '6', unit: ' ilde', label: 'Güneş enerjisi üretimi' },
+  { value: '14', label: 'Araç muayene istasyonu', detail: 'Hedeflenen başlangıç: Ağustos 2027' },
+  { value: '34.100', label: 'Hanenin yıllık elektrik tüketimine eşdeğer üretim' },
+  { value: '52.500', unit: ' ton CO₂', label: 'Tahmini yıllık şebeke emisyonu karşılığı' },
 ];
 
 export function KeyFigures() {
@@ -31,9 +38,11 @@ export function KeyFigures() {
     };
     update();
     window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('scrollend', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     return () => {
       window.removeEventListener('scroll', schedule);
+      window.removeEventListener('scrollend', schedule);
       window.removeEventListener('resize', schedule);
       if (frame !== null) window.cancelAnimationFrame(frame);
     };
@@ -46,6 +55,7 @@ export function KeyFigures() {
       className={`${styles.section} ${isBlue ? styles.blue : ''}`}
       aria-labelledby="key-figures-title"
       data-theme={isBlue ? 'blue' : 'light'}
+      data-header-theme={!isBlue ? 'dark' : undefined}
     >
       <div className={styles.heading}>
         <p className={styles.topic}>Rakamlarla Best Brands</p>
@@ -64,8 +74,23 @@ export function KeyFigures() {
         ))}
       </dl>
       <p className={styles.note}>
-        GES verileri, şirketin yayımlanan <a href="https://bestbrandsenerji.com/portfolio/">portföy bilgilerine</a> dayanmaktadır.
-        {' '}Üretim rakamı yıllık ortalamayı, araç muayene istasyonu sayısı planlanan yatırımı ifade eder.
+        *{' '}
+        <a
+          href="/belgeler/arsiv/4f525b3a5ada2275.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          2025 yılı gerçekleşen elektrik üretimi
+        </a>{' '}
+        esas alınmıştır. Hane eşdeğeri yıllık 2.400 kWh tüketim varsayımıyla, emisyon karşılığı ise{' '}
+        <a
+          href="https://www.enerji.gov.tr/evced-cevre-ve-iklim-turkiye-ulusal-elektrik-sebekesi-emisyon-faktoru"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ETKB’nin 2024 yılı birleşik marj emisyon faktörüyle
+        </a>{' '}
+        hesaplanmıştır. Değerler tahminidir ve doğrulanmış emisyon azaltımını ifade etmez.
       </p>
     </section>
   );

@@ -61,6 +61,23 @@
   color: var(--color-white);
 }
 
+.accordionHeader.isCurrentSection span,
+.directLink.isCurrentLink span {
+  position: relative;
+  color: var(--color-white);
+}
+
+.accordionHeader.isCurrentSection span::after,
+.directLink.isCurrentLink span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  background: #67d685;
+}
+
 .accordionChevron {
   width: 18px;
   height: 18px;

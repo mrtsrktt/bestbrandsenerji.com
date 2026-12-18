@@ -1,0 +1,792 @@
+.page {
+  --info-navy: #06184f;
+  --info-green: #438b44;
+  --info-green-hover: #316f32;
+  --info-green-light: #81c984;
+  --info-cream: #f7f6f2;
+  --info-white: #ffffff;
+  --info-label: #4e5b77;
+  --info-bio: #243252;
+  --info-divider: rgba(6, 24, 79, 0.12);
+  --info-divider-dark: rgba(255, 255, 255, 0.22);
+  --info-ease: cubic-bezier(0.28, 0.11, 0.32, 1);
+
+  background: var(--info-white);
+  color: var(--info-navy);
+}
+
+/* ============================================================
+   HERO ALANI (Mevcut DisclosurePage Hero Ölçüleri 1:1)
+   ============================================================ */
+.photoHero {
+  background-color: #061637;
+  background-size: cover;
+  background-position: var(--hero-pos-desktop, 60% center);
+  background-image:
+    linear-gradient(90deg, rgba(6, 22, 55, 0.34) 0%, rgba(6, 22, 55, 0.14) 38%, rgba(6, 22, 55, 0) 68%),
+    var(--hero-image);
+  color: #ffffff;
+  padding: calc(var(--header-height, 90px) + clamp(42px, 7vw, 110px)) 0 clamp(50px, 8vw, 120px);
+}
+
+@media (max-width: 768px) {
+  .photoHero {
+    background-image:
+      linear-gradient(90deg, rgba(6, 22, 55, 0.56) 0%, rgba(6, 22, 55, 0.28) 54%, rgba(6, 22, 55, 0.04) 85%),
+      var(--hero-image);
+    background-position: var(--hero-pos-mobile, 75% 52%);
+  }
+}
+
+.heroInner {
+  width: min(1360px, 90%);
+  margin-inline: auto;
+}
+
+.heroInner p {
+  color: #bde4c8;
+  margin: 0 0 16px;
+  font-weight: 600;
+}
+
+.heroInner h1 {
+  max-width: 19ch;
+  font-size: clamp(35px, 5.8vw, 84px);
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+  font-weight: 550;
+  margin: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.printDocHeader {
+  display: none;
+}
+
+/* ============================================================
+   HERO ALTI YATAY SAYFA İÇİ NAVİGASYON
+   ============================================================ */
+.subNavBar {
+  background: var(--info-white);
+  border-bottom: 1px solid var(--info-divider);
+}
+
+.subNavInner {
+  width: min(1360px, 90%);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.subNavLinks {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 3.2vw, 48px);
+}
+
+.subNavLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 20px 0;
+  font-size: clamp(15px, 1.22vw, 18px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--info-navy);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 180ms ease;
+}
+
+.subNavLink:hover {
+  color: var(--info-green);
+}
+
+.subNavLinkActive {
+  font-weight: 650;
+  color: var(--info-navy);
+}
+
+.subNavLinkActive::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2.5px;
+  background: var(--info-green);
+}
+
+.printButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  font-family: var(--font-default);
+  font-size: clamp(15px, 1.22vw, 18px);
+  font-weight: 500;
+  color: var(--info-navy);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 180ms ease;
+}
+
+.printButton svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.printButton:hover {
+  color: var(--info-green);
+}
+
+.eyebrowHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.mobilePrintBtn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--info-navy);
+  background: transparent;
+  border: 1px solid rgba(6, 24, 79, 0.22);
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.mobilePrintBtn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.mobilePrintBtn:hover {
+  color: var(--info-green);
+  border-color: var(--info-green);
+}
+
+/* ============================================================
+   GENEL BÖLÜM SİSTEMİ (34% Sol Başlık / 66% Sağ İçerik)
+   ============================================================ */
+.section {
+  width: 100%;
+  padding: clamp(64px, 6.4vw, 96px) 0 clamp(68px, 6.8vw, 102px);
+  scroll-margin-top: var(--header-height, 100px);
+}
+
+.companySection {
+  background: var(--info-cream);
+  color: var(--info-navy);
+}
+
+.boardSection {
+  background: var(--info-white);
+  color: var(--info-navy);
+}
+
+.auditSection {
+  background: var(--info-navy);
+  color: var(--info-white);
+}
+
+.sectionGrid {
+  width: min(1360px, 90%);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+  gap: clamp(32px, 3.6vw, 56px);
+  align-items: start;
+}
+
+.headingCol {
+  min-width: 0;
+}
+
+.contentCol {
+  min-width: 0;
+}
+
+.eyebrowRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.eyebrowLine {
+  width: 44px;
+  height: 2px;
+  background: var(--info-green);
+  flex-shrink: 0;
+}
+
+.auditSection .eyebrowLine {
+  background: var(--info-green-light);
+}
+
+.eyebrowNum {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--info-label);
+}
+
+.auditSection .eyebrowNum {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.sectionTitle {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.titleBold {
+  font-family: var(--font-default);
+  font-size: clamp(36px, 4.1vw, 58px);
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: -0.04em;
+}
+
+.titleItalic {
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-size: clamp(38px, 4.25vw, 60px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+/* ============================================================
+   BÖLÜM 01 & 03 — İKİ SÜTUNLU BİLGİ LİSTESİ
+   ============================================================ */
+.infoList {
+  margin: 0;
+}
+
+.infoRow {
+  display: grid;
+  grid-template-columns: minmax(195px, 37%) minmax(0, 1fr);
+  gap: 10px 24px;
+  align-items: baseline;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--info-divider);
+}
+
+.auditSection .infoRow {
+  padding: 20px 0;
+  border-bottom-color: var(--info-divider-dark);
+}
+
+.infoLabel {
+  margin: 0;
+  font-size: clamp(15px, 1.25vw, 18px);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--info-label);
+}
+
+.auditSection .infoLabel {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.infoValue {
+  margin: 0;
+  font-size: clamp(16px, 1.35vw, 20px);
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--info-navy);
+  overflow-wrap: break-word;
+}
+
+.auditSection .infoValue {
+  color: var(--info-white);
+}
+
+.extraCollapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 380ms var(--info-ease),
+    opacity 320ms ease;
+}
+
+.extraCollapseOpen {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.extraCollapseInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.toggleExtraBtn {
+  margin-top: 24px;
+  padding: 8px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  font-family: var(--font-default);
+  font-size: clamp(15.5px, 1.25vw, 18px);
+  font-weight: 600;
+  color: var(--info-green);
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.toggleExtraBtn:hover {
+  color: var(--info-green-hover);
+}
+
+.toggleExtraSymbol {
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* ============================================================
+   BÖLÜM 02 — YÖNETİM KURULU ACCORDION
+   ============================================================ */
+.accordionList {
+  border-top: 1px solid var(--info-divider);
+}
+
+.accordionItem {
+  border-bottom: 1px solid var(--info-divider);
+}
+
+.accordionHeading {
+  margin: 0;
+}
+
+.accordionTrigger {
+  width: 100%;
+  padding: 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.memberMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.memberName {
+  font-family: var(--font-default);
+  font-size: clamp(22px, 2.3vw, 34px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--info-navy);
+  transition: color 200ms ease;
+}
+
+.memberRole {
+  font-size: clamp(15px, 1.25vw, 18px);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--info-label);
+}
+
+.accordionIcon {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.25px solid rgba(6, 24, 79, 0.45);
+  background: transparent;
+  color: var(--info-navy);
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    color 260ms ease;
+}
+
+.accordionTrigger:hover .memberName {
+  color: var(--info-green);
+}
+
+.accordionTrigger:hover .accordionIcon:not(.accordionIconOpen) {
+  border-color: var(--info-green);
+  color: var(--info-green);
+}
+
+.accordionIconOpen {
+  background: var(--info-green);
+  border-color: var(--info-green);
+  color: var(--info-white);
+}
+
+.iconBarHorizontal,
+.iconBarVertical {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: currentColor;
+  border-radius: 1px;
+  transition:
+    transform 280ms var(--info-ease),
+    opacity 220ms ease;
+}
+
+.iconBarHorizontal {
+  width: 16px;
+  height: 1.75px;
+  transform: translate(-50%, -50%);
+}
+
+.iconBarVertical {
+  width: 1.75px;
+  height: 16px;
+  transform: translate(-50%, -50%) scaleY(1);
+  opacity: 1;
+}
+
+.accordionIconOpen .iconBarVertical {
+  transform: translate(-50%, -50%) scaleY(0);
+  opacity: 0;
+}
+
+.accordionPanel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 400ms var(--info-ease),
+    opacity 320ms ease;
+}
+
+.accordionPanelOpen {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordionPanelInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.bioBody {
+  padding: 0 52px 28px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 68ch;
+}
+
+.bioBody p {
+  margin: 0;
+  font-size: clamp(15.5px, 1.22vw, 18px);
+  font-weight: 420;
+  line-height: 1.66;
+  color: var(--info-bio);
+}
+
+/* ============================================================
+   TABLET & MOBİL UYUMLULUK
+   ============================================================ */
+@media (max-width: 960px) {
+  .section {
+    padding: 56px 0 64px;
+    scroll-margin-top: var(--header-height-mobile, 76px);
+  }
+
+  .sectionGrid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .eyebrowRow {
+    margin-bottom: 12px;
+  }
+
+  .sectionTitle {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    align-items: baseline;
+  }
+
+  .bioBody {
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .subNavInner {
+    gap: 0;
+  }
+
+  .subNavLinks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 0;
+    padding-right: 0;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .subNavLink {
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    padding: 13px 6px;
+    font-size: 13.5px;
+    line-height: 1.28;
+    min-height: 52px;
+  }
+
+  .subNavLink + .subNavLink::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 22px;
+    background: rgba(6, 24, 79, 0.16);
+  }
+
+  .printButton {
+    display: none;
+  }
+
+  .eyebrowHeader {
+    margin-bottom: 12px;
+  }
+
+  .eyebrowHeader .eyebrowRow {
+    margin-bottom: 0;
+  }
+
+  .mobilePrintBtn {
+    display: inline-flex;
+  }
+
+  .section {
+    padding: 48px 0 56px;
+  }
+
+  .titleBold {
+    font-size: clamp(32px, 8.8vw, 42px);
+  }
+
+  .titleItalic {
+    font-size: clamp(34px, 9.2vw, 44px);
+  }
+
+  .infoRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 14px 0;
+  }
+
+  .accordionTrigger {
+    padding: 20px 0;
+    gap: 16px;
+    min-height: 64px;
+  }
+
+  .memberName {
+    font-size: 1.375rem;
+  }
+
+  .memberRole {
+    font-size: 0.9375rem;
+  }
+
+  .accordionIcon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .bioBody {
+    padding: 0 0 24px;
+  }
+
+  .bioBody p {
+    font-size: 0.96875rem;
+    line-height: 1.66;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .extraCollapse,
+  .accordionPanel,
+  .accordionIcon,
+  .iconBarHorizontal,
+  .iconBarVertical,
+  .subNavLink,
+  .printButton,
+  .toggleExtraBtn,
+  .memberName {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   KURUMSAL YAZDIRMA ÇIKTISI (@media print)
+   ============================================================ */
+@media print {
+  :global(header),
+  :global(footer) {
+    display: none !important;
+  }
+
+  .photoHero,
+  .subNavBar,
+  .toggleExtraBtn,
+  .accordionIcon,
+  .mobilePrintBtn {
+    display: none !important;
+  }
+
+  .page {
+    background: #ffffff !important;
+    color: #06184f !important;
+  }
+
+  .printDocHeader {
+    display: block;
+    width: 100%;
+    padding: 0 0 14pt;
+    margin-bottom: 18pt;
+    border-bottom: 1.5pt solid #06184f;
+  }
+
+  .printBrand {
+    margin: 0 0 4pt;
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #438b44;
+  }
+
+  .printTitle {
+    margin: 0;
+    font-size: 20pt;
+    font-weight: 700;
+    color: #06184f;
+  }
+
+  .section,
+  .companySection,
+  .boardSection,
+  .auditSection {
+    background: #ffffff !important;
+    color: #06184f !important;
+    padding: 16pt 0 !important;
+    border-bottom: 1pt solid #d4d9e2;
+  }
+
+  .auditSection {
+    border-bottom: none;
+  }
+
+  .sectionGrid {
+    width: 100%;
+    grid-template-columns: 28fr 72fr;
+    gap: 20pt;
+  }
+
+  .eyebrowLine {
+    background: #438b44 !important;
+  }
+
+  .eyebrowNum,
+  .auditSection .eyebrowNum,
+  .infoLabel,
+  .auditSection .infoLabel,
+  .memberRole {
+    color: #44506a !important;
+  }
+
+  .infoValue,
+  .auditSection .infoValue,
+  .memberName,
+  .bioBody p {
+    color: #06184f !important;
+  }
+
+  .titleBold {
+    font-size: 20pt;
+  }
+
+  .titleItalic {
+    font-size: 21pt;
+  }
+
+  .infoRow,
+  .auditSection .infoRow {
+    padding: 7pt 0;
+    border-bottom: 0.75pt solid #d4d9e2 !important;
+    break-inside: avoid;
+  }
+
+  .extraCollapse,
+  .accordionPanel {
+    grid-template-rows: 1fr !important;
+    opacity: 1 !important;
+    display: block !important;
+  }
+
+  .extraCollapseInner,
+  .accordionPanelInner {
+    overflow: visible !important;
+  }
+
+  .accordionItem {
+    break-inside: avoid;
+    border-bottom: 0.75pt solid #d4d9e2;
+  }
+
+  .accordionTrigger {
+    padding: 10pt 0 6pt;
+  }
+
+  .memberName {
+    font-size: 13pt;
+  }
+
+  .bioBody {
+    padding: 0 0 10pt;
+    gap: 6pt;
+    max-width: none;
+  }
+
+  .bioBody p {
+    font-size: 9.5pt;
+    line-height: 1.5;
+  }
+}

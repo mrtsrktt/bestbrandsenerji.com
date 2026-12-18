@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import styles from './Header.module.css';
-import { headerNavItems } from '../../data/navigationData';
+import { headerNavItems, getActiveNavSection } from '../../data/navigationData';
 import type { MenuPanelId } from '../../types/navigation';
 import { siteConfig } from '../../config/siteConfig';
 import { MegaMenu } from './MegaMenu';
@@ -16,25 +16,37 @@ export const Header: React.FC = () => {
     let frame: number | null = null;
     const update = () => {
       frame = null;
+      const probeY = (headerRef.current?.offsetHeight ?? 80) * 0.5;
       setIsOnLightSection([...document.querySelectorAll('[data-header-theme="dark"]')].some(section => {
         const bounds = section.getBoundingClientRect();
-        return bounds.top <= 50 && bounds.bottom > 50;
+        return bounds.top <= probeY && bounds.bottom > probeY;
       }));
     };
     const schedule = () => {
       if (frame === null) frame = requestAnimationFrame(update);
     };
+    const observer = new MutationObserver(schedule);
+    observer.observe(document.body, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ['data-header-theme'],
+    });
     update();
     window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('scrollend', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     return () => {
+      observer.disconnect();
       window.removeEventListener('scroll', schedule);
+      window.removeEventListener('scrollend', schedule);
       window.removeEventListener('resize', schedule);
       if (frame !== null) cancelAnimationFrame(frame);
     };
   }, []);
 
   const useDarkNavigation = isOnLightSection && !activePanel && !isMobileOpen;
+  const currentPath = typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : '';
+  const activeSection = getActiveNavSection(currentPath);
 
   const headerRef = useRef<HTMLElement>(null);
   const headerBgRef = useRef<HTMLDivElement>(null);
@@ -191,7 +203,7 @@ export const Header: React.FC = () => {
           onClick={() => handleCloseAll()}
         >
           <img
-            src={useDarkNavigation ? '/assets/bestbrands-logo.png' : siteConfig.logo.src}
+            src={useDarkNavigation ? siteConfig.logo.colored : siteConfig.logo.white}
             alt={siteConfig.logo.alt}
             className={styles.logoImage}
             width={siteConfig.logo.width}
@@ -204,6 +216,7 @@ export const Header: React.FC = () => {
           {headerNavItems.map((item) => {
             const hasPanel = item.hasDropdown && item.panelId;
             const isActive = activePanel === item.panelId;
+            const isCurrentSection = activeSection === item.id;
 
             return (
               <div
@@ -214,10 +227,11 @@ export const Header: React.FC = () => {
                   <button
                     id={`nav-button-${item.panelId}`}
                     type="button"
-                    className={`${styles.navButton} ${isActive ? styles.isActive : ''}`}
+                    className={`${styles.navButton} ${isActive ? styles.isActive : ''} ${isCurrentSection ? styles.navButtonCurrent : ''}`}
                     aria-expanded={isActive}
                     aria-haspopup="true"
                     aria-controls={`megamenu-panel-${item.panelId}`}
+                    aria-current={isCurrentSection ? 'true' : undefined}
                     onMouseEnter={() => handleMouseEnterItem(item.panelId)}
                     onMouseLeave={handleMouseLeaveItem}
                     onFocus={() => handleButtonFocus(item.panelId)}
@@ -241,9 +255,10 @@ export const Header: React.FC = () => {
                 ) : (
                   <a
                     href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.navDirectLink}
+                    target={item.isExternal ? '_blank' : undefined}
+                    rel={item.isExternal ? 'noopener noreferrer' : undefined}
+                    className={`${styles.navDirectLink} ${isCurrentSection ? styles.navDirectLinkActive : ''}`}
+                    aria-current={isCurrentSection ? 'page' : undefined}
                     onClick={() => handleCloseAll()}
                   >
                     <span>{item.label}</span>

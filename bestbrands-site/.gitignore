@@ -12,6 +12,7 @@ dist
 dist-ssr
 .runtime/
 *.local
+*.err
 .env
 .env.*
 !.env.example
@@ -34,3 +35,7 @@ coverage/
 *.njsproj
 *.sln
 *.sw?
+
+# Archived media
+_arsiv/
+../_arsiv/

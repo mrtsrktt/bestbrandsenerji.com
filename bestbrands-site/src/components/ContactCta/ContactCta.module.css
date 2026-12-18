@@ -1,59 +1,162 @@
 .section {
   position: relative;
   display: flex;
-  justify-content: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1672 / 941;
   align-items: center;
-  min-height: 100svh;
+  justify-content: center;
   overflow: hidden;
-  background: #b9d7f0;
-  color: #181513;
+  background: #090a0d;
+  color: #081b4b;
   isolation: isolate;
   scroll-margin-top: 100px;
 }
-.imageLayer { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
-.image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: right center; }
+
+.imageLayer {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform: translateX(-50%);
+  border-radius: 0;
+  background: #b9d7f0;
+}
+
+.image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
 .content {
+  position: relative;
+  z-index: 1;
   display: flex;
+  width: min(760px, 60%);
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  padding: 48px 0;
   text-align: center;
-  width: min(580px, 52%);
-  padding: 130px 0;
-  margin-top: -6vh;
 }
-.title { font-size: clamp(42px, 4.45vw, 68px); font-weight: 500; letter-spacing: -.05em; line-height: 1.06; }
-.titleLine { padding-bottom: .13em; margin-bottom: -.13em; }
-.title em { display: inline-block; font-family: var(--font-italic); font-weight: 500; letter-spacing: -.045em; }
-.descriptionMask { overflow: hidden; margin: 32px 0 44px; width: min(320px, 90%); }
-.description { font-size: 17px; line-height: 1.5; color: #414c58; text-wrap: balance; }
+
+.title {
+  color: #081b4b;
+  font-size: clamp(48px, 5vw, 76px);
+  font-weight: 600;
+  letter-spacing: -.055em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.titleLine {
+  padding-bottom: .13em;
+  margin-bottom: -.13em;
+}
+
+.title em {
+  display: inline-block;
+  font-family: var(--font-italic);
+  font-weight: 500;
+  letter-spacing: -.045em;
+}
+
 .button {
   display: inline-flex;
+  min-width: 190px;
+  min-height: 54px;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
+  margin-top: 28px;
   padding: 14px 26px;
-  background: #06184f;
+  border-radius: 3px;
+  background: #07194a;
   color: #fff;
-  border-radius: 0 12px 0 12px;
   font-size: 14px;
-  font-weight: 500;
-  transition: background-color .21s ease, border-radius .42s cubic-bezier(.28,.11,.32,1);
+  font-weight: 550;
+  line-height: 1.2;
+  transition: background-color 180ms ease;
 }
-.button:hover { background: #102d70; border-radius: 12px 0 12px 0; }
-.button:focus-visible { outline: 2px solid #06184f; outline-offset: 5px; }
+
+.button:hover {
+  background: #102d70;
+}
+
+.button:focus-visible {
+  outline: 2px solid #07194a;
+  outline-offset: 4px;
+}
+
 @media (max-width: 967px) {
-  .section { min-height: 85svh; }
-  .content { width: min(520px, 64%); }
-  .title { font-size: clamp(38px, 5.6vw, 56px); }
-  .image { top: 0; height: 100%; }
+  .imageLayer {
+    width: 100%;
+  }
+
+  .content {
+    width: min(680px, 72%);
+  }
+
+  .title {
+    font-size: clamp(40px, 5.6vw, 56px);
+  }
 }
-@media (max-width: 650px) {
-  .section { min-height: max(720px, 100svh); align-items: flex-start; background: #9fc6e9; }
-  .imageLayer { top: auto; height: auto; aspect-ratio: 1672 / 941; }
-  .imageLayer::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#9fc6e9, transparent 45%); }
-  .image { position: static; width: 100%; height: auto; }
-  .content { width: calc(100% - 40px); padding: 132px 0 260px; margin: 0; }
-  .title { font-size: clamp(35px, 8.5vw, 48px); }
-  .descriptionMask { margin: 24px 0 30px; max-width: 270px; }
-  .description { font-size: 15px; }
+
+@media (max-width: 767px) {
+  .section {
+    display: block;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  .imageLayer {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1672 / 941;
+    margin: 0 auto;
+    transform: none;
+    border-radius: 0;
+  }
+
+  .image {
+    top: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(100% - 48px);
+    padding: 16px 0;
+    transform: translate(-50%, -50%);
+  }
+
+  .title {
+    font-size: clamp(28px, 7.8vw, 38px);
+    line-height: 1.08;
+  }
+
+  .button {
+    min-width: 0;
+    min-height: 36px;
+    margin-top: 17px;
+    padding: 8px 17px;
+    font-size: 11px;
+  }
 }

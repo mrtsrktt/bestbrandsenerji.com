@@ -1,0 +1,634 @@
+.page {
+  background: #f8f7f3;
+  color: #0b1c3e;
+}
+
+/* ============================================================
+   HERO ALANI — İSTANBUL BOĞAZI (REFERANS 1:1)
+   ============================================================ */
+.hero {
+  background-color: #061637;
+  background-size: cover;
+  background-position: 62% center;
+  background-image:
+    linear-gradient(90deg, rgba(6, 22, 55, 0.24) 0%, rgba(6, 22, 55, 0.08) 38%, rgba(6, 22, 55, 0) 64%),
+    url('/assets/heroes/iletisim.webp');
+  color: #ffffff;
+  padding: calc(var(--header-height, 100px) + clamp(36px, 5.5vw, 76px)) 0 clamp(46px, 6.2vw, 86px);
+}
+
+@media (max-width: 768px) {
+  .hero {
+    background-image:
+      linear-gradient(90deg, rgba(6, 22, 55, 0.54) 0%, rgba(6, 22, 55, 0.24) 55%, rgba(6, 22, 55, 0.04) 86%),
+      url('/assets/heroes/iletisim.webp');
+    background-position: 78% center;
+  }
+}
+
+.heroInner {
+  width: min(1360px, 90%);
+  margin-inline: auto;
+}
+
+.heroEyebrow {
+  margin: 0 0 14px;
+  color: #8ee2a0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--font-default);
+  font-size: clamp(44px, 6.2vw, 84px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+}
+
+.heroTitle em {
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* ============================================================
+   İKİ SÜTUNLU İLETİŞİM BÖLÜMÜ (%40 SOL / %60 SAĞ)
+   ============================================================ */
+.contactSection {
+  width: min(1360px, 90%);
+  margin-inline: auto;
+  padding: clamp(48px, 5vw, 72px) 0 clamp(52px, 5.4vw, 76px);
+}
+
+.contactGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 41fr) minmax(0, 59fr);
+  gap: clamp(44px, 5.8vw, 94px);
+  align-items: stretch;
+}
+
+/* Sol Sütun — Genel Merkez */
+.infoCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.infoEyebrow {
+  margin: 0 0 14px;
+  font-size: 0.84375rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #3f8f3b;
+}
+
+.infoHeading {
+  margin: 0 0 22px;
+  font-size: clamp(34px, 3.3vw, 46px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #0b1c3e;
+}
+
+.address {
+  margin: 0 0 22px;
+  font-style: normal;
+  font-size: clamp(17.5px, 1.48vw, 21.5px);
+  font-weight: 450;
+  line-height: 1.62;
+  color: #162544;
+}
+
+.directionsLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: clamp(28px, 3vw, 38px);
+  font-size: clamp(17px, 1.34vw, 19.5px);
+  font-weight: 500;
+  color: #0b1c3e;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.directionsLink span {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1.25px;
+}
+
+.directionsArrow {
+  width: 24px;
+  height: 18px;
+  color: #36933d;
+  flex: none;
+  transition: transform 240ms cubic-bezier(0.28, 0.11, 0.32, 1);
+}
+
+.directionsLink:hover {
+  color: #117342;
+}
+
+.directionsLink:hover .directionsArrow {
+  transform: translateX(4px);
+}
+
+.directContacts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: clamp(24px, 2.5vw, 32px);
+  max-width: 100%;
+}
+
+.directLink {
+  font-family: var(--font-default);
+  font-size: clamp(21px, 2.22vw, 32px);
+  font-weight: 650;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  color: #0b1c3e;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: color 180ms ease;
+}
+
+.directLink:hover {
+  color: #117342;
+}
+
+.socials {
+  margin-top: auto;
+  padding-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.socialLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  color: #0b1c3e;
+  transition: color 180ms ease, transform 220ms ease;
+}
+
+.socialLink svg {
+  width: 36px;
+  height: 36px;
+}
+
+.socialLink:hover {
+  color: #117342;
+  transform: translateY(-2px);
+}
+
+/* Sağ Sütun — İletişim Formu (Kategorisiz, şeffaf çizgili inputlar) */
+.formCol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.formHeading {
+  margin: 0 0 clamp(26px, 2.8vw, 34px);
+  font-size: clamp(34px, 3.3vw, 46px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #0b1c3e;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 22px;
+}
+
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.formRowTwo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 36px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  font-size: clamp(16px, 1.22vw, 17.5px);
+  font-weight: 520;
+  color: #0b1c3e;
+  letter-spacing: -0.008em;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(11, 28, 62, 0.8);
+  border-radius: 0;
+  padding: 5px 0 9px;
+  font-family: var(--font-default);
+  font-size: 1.0625rem;
+  font-weight: 450;
+  line-height: 1.5;
+  color: #0b1c3e;
+  outline: none;
+  transition: border-color 220ms ease;
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+
+.input:focus,
+.textarea:focus {
+  border-bottom-color: #00aa3e;
+}
+
+.inputError {
+  border-bottom-color: #b42318;
+}
+
+.fieldError {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: #b42318;
+  line-height: 1.4;
+}
+
+.formFooter {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 24px;
+  flex-wrap: wrap;
+}
+
+.kvkkWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  font-size: clamp(15px, 1.14vw, 16.5px);
+  font-weight: 500;
+  line-height: 1.45;
+  color: #0b1c3e;
+  user-select: none;
+}
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: #0b1c3e;
+  cursor: pointer;
+}
+
+.kvkkLink {
+  color: #0b1c3e;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.25px;
+  font-weight: 600;
+  transition: color 180ms ease;
+}
+
+.kvkkLink:hover {
+  color: #117342;
+}
+
+.submitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-width: 232px;
+  height: 56px;
+  padding: 0 32px;
+  background: #0b1c3e;
+  color: #ffffff;
+  border: 1px solid #0b1c3e;
+  border-radius: 6px;
+  font-family: var(--font-default);
+  font-size: 1.09375rem;
+  font-weight: 550;
+  letter-spacing: -0.008em;
+  cursor: pointer;
+  transition: background-color 220ms ease, border-color 220ms ease, transform 220ms ease;
+}
+
+.submitBtn svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 260ms cubic-bezier(0.28, 0.11, 0.32, 1);
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: #142c5c;
+  border-color: #142c5c;
+}
+
+.submitBtn:hover:not(:disabled) svg {
+  transform: translate(3px, -3px);
+}
+
+.submitBtn:disabled {
+  opacity: 0.68;
+  cursor: wait;
+}
+
+.statusSuccess,
+.statusError {
+  margin: 4px 0 0;
+  padding: 14px 16px;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  border-left: 3px solid;
+}
+
+.statusSuccess {
+  background: rgba(0, 170, 62, 0.08);
+  border-left-color: #197a3d;
+  color: #0f4c26;
+}
+
+.statusError {
+  background: rgba(180, 35, 24, 0.07);
+  border-left-color: #b42318;
+  color: #841b13;
+}
+
+/* ============================================================
+   TAM GENİŞLİKTE İNTERAKTİF HARİTA + KURUMSAL PİN
+   ============================================================ */
+.mapSection {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid rgba(11, 28, 62, 0.1);
+}
+
+.mapViewport {
+  position: relative;
+  width: 100%;
+  height: 430px;
+  overflow: hidden;
+  background: #9adce4;
+  user-select: none;
+}
+
+.mapCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mapMarker {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-27px, -65px);
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pinAnchor {
+  position: relative;
+  width: 54px;
+  height: 68px;
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex: none;
+}
+
+.pinPulse {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(11, 28, 62, 0.24);
+  animation: pinBreathe 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pinBreathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+
+.pinTeardrop {
+  position: relative;
+  z-index: 2;
+  width: 54px;
+  height: 68px;
+  filter: drop-shadow(0 8px 14px rgba(11, 28, 62, 0.28));
+  transition: transform 240ms ease;
+}
+
+.pinEmblem {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.pinLabel {
+  position: relative;
+  margin-top: 8px;
+  background: #ffffff;
+  color: #0b1c3e;
+  padding: 10px 18px;
+  border-radius: 7px;
+  font-size: 1.03125rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(11, 28, 62, 0.15);
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.pinLabel::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+}
+
+.mapMarker:hover .pinTeardrop {
+  transform: translateY(-2px);
+}
+
+.mapMarker:hover .pinLabel {
+  box-shadow: 0 6px 20px rgba(11, 28, 62, 0.2);
+}
+
+.mapControls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(11, 28, 62, 0.14);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(11, 28, 62, 0.08);
+}
+
+.mapControlBtn {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(11, 28, 62, 0.1);
+  color: #0b1c3e;
+  font-size: 1.125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.mapControlBtn:last-child {
+  border-bottom: none;
+}
+
+.mapControlBtn:hover:not(:disabled) {
+  background: #eef2ee;
+  color: #117342;
+}
+
+.mapControlBtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.mapAttribution {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  z-index: 5;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.84);
+  font-size: 0.7rem;
+  color: #4b5870;
+}
+
+.mapAttribution a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mapAttribution a:hover {
+  text-decoration: underline;
+}
+
+/* ============================================================
+   TABLET & MOBİL UYUMLULUK
+   ============================================================ */
+@media (max-width: 960px) {
+  .contactGrid {
+    grid-template-columns: 1fr;
+    gap: 52px;
+  }
+
+  .socials {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .formRowTwo {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .formFooter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .submitBtn {
+    width: 100%;
+    height: 54px;
+  }
+
+  .mapViewport {
+    height: 360px;
+  }
+
+  .pinLabel {
+    font-size: 0.9375rem;
+    padding: 8px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pinPulse {
+    animation: none;
+  }
+}

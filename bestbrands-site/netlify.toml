@@ -8,4 +8,147 @@
 
 [functions]
   node_bundler = "esbuild"
-  included_files = ["src/data/kap-snapshot.json"]
+
+[[redirects]]
+  from = "/yatirimlarimiz/calkisla-ispir-ges"
+  to = "/yatirimlarimiz/tercan-ges/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/yatirimlarimiz/calkisla-ispir-ges/"
+  to = "/yatirimlarimiz/tercan-ges/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/yatirimlarimiz/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/yatirimci-iliskileri/"
+  to = "/index.html"
+  status = 200
+
+# Yatırımcı belgeleri için sayfa yolları
+
+[[redirects]]
+  from = "/30-09-2025-ve-31-13-2024-31-12-2023-31-12-2022-hesap-donemlerine-iliskin-finansal-tablolar-ve-ozel-bagimsiz-denetci-raporu/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/bildirimler-ve-duyurular/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/bilgi-toplumu-hizmetleri/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/denetim-komitesi/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/denetim-ve-hukuki-belgeler/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/finansal-ve-operasyonel-veriler/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/genel-kurul-bilgilendirme/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/halka-arz-ve-yatirim-sureci/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/kap-bildirimleri/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/kar-dagitim-politikasi/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/kurumsal-sunum/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/kurumsal-yonetim/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/kurumsal-yonetim-komitesi/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/mali-tablolar-faaliyet-raporlari/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/net-kurumsal-gayrimenkul-degerleme-ve-danismanlik-a-s-tarafindan-hazirlanan-degerleme-raporlari/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/politika-ve-ilkeler/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/risk-komitesi/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/sirket-yapisi-ve-temel-belgeler/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/gizlilik-ve-guvenlik-politikasi/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/cerez-politikasi/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/kvkk-aydinlatma-metni/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/basin-odasi/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/basin-odasi/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/iletisim/"
+  to = "/index.html"
+  status = 200

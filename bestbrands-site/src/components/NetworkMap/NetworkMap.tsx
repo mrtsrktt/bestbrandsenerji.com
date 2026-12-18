@@ -1,92 +1,985 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { solarPlants } from '../../data/solarPlants';
 import styles from './NetworkMap.module.css';
 
-type Location = { name: string; lat: number; lon: number; type: 'solar' | 'car' | 'hq'; label?: 'left' | 'right'; dx?: number; dy?: number };
+export type LocationType = 'solar' | 'car' | 'hq';
 
-const LOCATIONS: Location[] = [
-  { name: 'Pazaryeri GES', lat: 39.99, lon: 29.90, type: 'solar', dx: 34, dy: -20 }, { name: 'Yahyalı GES', lat: 38.10, lon: 35.36, type: 'solar' },
-  { name: 'Yalvaç GES', lat: 38.30, lon: 31.18, type: 'solar' }, { name: 'Aziziye GES', lat: 39.95, lon: 41.10, type: 'solar' },
-  { name: 'Tatvan GES', lat: 38.50, lon: 42.28, type: 'solar', label: 'left', dx: -32, dy: -16 }, { name: 'Çalkışla / İspir GES', lat: 40.48, lon: 40.99, type: 'solar', label: 'left', dx: -44, dy: -18 },
-  { name: 'Iğdır', lat: 39.92, lon: 44.04, type: 'car', dx: 36, dy: 10 }, { name: 'Ağrı', lat: 39.72, lon: 43.05, type: 'car', label: 'left', dx: 30, dy: 18 },
-  { name: 'Erzurum Merkez', lat: 39.90, lon: 41.27, type: 'car', label: 'left', dx: -34, dy: 30 }, { name: 'Oltu', lat: 40.55, lon: 42.00, type: 'car', label: 'left', dx: 34, dy: -12 },
-  { name: 'Kars', lat: 40.60, lon: 43.10, type: 'car', dx: 28, dy: 0 }, { name: 'Bitlis', lat: 38.40, lon: 42.11, type: 'car', label: 'left', dx: -44, dy: 34 },
-  { name: 'Ardahan', lat: 41.11, lon: 42.70, type: 'car', dx: 4, dy: -28 }, { name: 'Van Merkez', lat: 38.50, lon: 43.38, type: 'car', label: 'left', dx: 38, dy: 32 },
-  { name: 'Erciş', lat: 39.03, lon: 43.36, type: 'car', label: 'left', dx: -38, dy: -18 }, { name: 'Eskişehir Merkez 1', lat: 39.77, lon: 30.49, type: 'car', label: 'left', dx: -40, dy: 28 },
-  { name: 'Eskişehir Merkez 2', lat: 39.77, lon: 30.60, type: 'car', dx: 42, dy: 26 }, { name: 'Sivrihisar', lat: 39.45, lon: 31.54, type: 'car', dx: 28, dy: 28 },
-  { name: 'Bilecik Merkez', lat: 40.14, lon: 29.98, type: 'car', label: 'left', dx: -35, dy: -22 }, { name: 'Bozüyük', lat: 39.91, lon: 30.04, type: 'car', dx: 18, dy: 16 },
-  { name: 'Holding Merkezi', lat: 41.09, lon: 29.09, type: 'hq' },
+// Kaynak Bilgileri (Kullanıcı arayüzünde gösterilmez; iç dokümantasyon referansıdır):
+// - Kurulu güçler: KAP 2026 Q3 Faaliyet Raporu (https://www.kap.org.tr/tr/api/file/download/4028328ca17e4f5d01a18cef21267bf0)
+// - Arazi alanları: Best Brands Enerji Portföy Sayfası (https://bestbrandsenerji.com/portfolio/)
+export interface LocationItem {
+  id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  type: LocationType;
+  label?: 'left' | 'right';
+  dx?: number;
+  dy?: number;
+  province: string;
+  // Solar
+  rawCapacityMWp?: number;
+  areaDönüm?: number;
+  isGroupTotal?: boolean;
+  groupName?: string;
+  scopeNote?: string;
+  // Car
+  targetDate?: string;
+  isProvisionalDraft?: boolean;
+  provisionalNote?: string;
+  // HQ
+  description?: string;
+}
+
+function formatCapacityMWp(val: number): string {
+  return `${val.toFixed(2)} MWp`;
+}
+
+interface CardPlacement {
+  x: number;
+  y: number;
+  side: 'right' | 'left' | 'top' | 'bottom';
+  pointerOffset: number;
+}
+
+function computeCardPlacement(
+  pinX: number,
+  pinY: number,
+  containerW: number,
+  containerH: number,
+  cardW: number,
+  cardH: number,
+  labelDir: 'left' | 'right'
+): CardPlacement {
+  const isMobile = containerW < 720;
+  let side: 'right' | 'left' | 'top' | 'bottom' = 'right';
+  let x = 0;
+  let y = 0;
+
+  if (isMobile) {
+    if (pinY > containerH * 0.52) {
+      side = 'top';
+      y = pinY - cardH - 14;
+    } else {
+      side = 'bottom';
+      y = pinY + 22;
+    }
+    x = pinX - cardW / 2;
+  } else {
+    const pinRightExtent = labelDir === 'right' ? pinX + 80 : pinX + 20;
+    const pinLeftExtent = labelDir === 'left' ? pinX - 80 : pinX - 20;
+
+    const spaceRight = containerW - pinRightExtent;
+    const spaceLeft = pinLeftExtent;
+
+    if (spaceRight >= cardW + 16) {
+      side = 'right';
+      x = pinRightExtent + 12;
+      y = pinY - cardH / 2;
+    } else if (spaceLeft >= cardW + 16) {
+      side = 'left';
+      x = pinLeftExtent - cardW - 12;
+      y = pinY - cardH / 2;
+    } else {
+      if (pinY > containerH * 0.5) {
+        side = 'top';
+        y = pinY - cardH - 16;
+      } else {
+        side = 'bottom';
+        y = pinY + 24;
+      }
+      x = pinX - cardW / 2;
+    }
+  }
+
+  const clampedX = Math.max(12, Math.min(containerW - cardW - 12, x));
+  const clampedY = Math.max(12, Math.min(containerH - cardH - 12, y));
+
+  let pointerOffset = 24;
+  if (side === 'right' || side === 'left') {
+    pointerOffset = Math.max(16, Math.min(cardH - 16, pinY - clampedY));
+  } else {
+    pointerOffset = Math.max(16, Math.min(cardW - 16, pinX - clampedX));
+  }
+
+  return {
+    x: clampedX,
+    y: clampedY,
+    side,
+    pointerOffset,
+  };
+}
+
+const LOCATIONS: LocationItem[] = [
+  ...solarPlants,
+  {
+    id: 'igdir-merkez',
+    name: 'Iğdır Merkez',
+    lat: 39.92,
+    lon: 44.04,
+    type: 'car',
+    dx: 36,
+    dy: 10,
+    province: 'Iğdır',
+    targetDate: 'Hedeflenen başlangıç: Ağustos 2027',
+  },
+  {
+    id: 'agri-merkez',
+    name: 'Ağrı Merkez',
+    lat: 39.72,
+    lon: 43.05,
+    type: 'car',
+    label: 'left',
+    dx: 30,
+    dy: 18,
+    province: 'Ağrı',
+    targetDate: 'Hedeflenen başlangıç: Ağustos 2027',
+  },
+  {
+    id: 'erzurum-merkez',
+    name: 'Erzurum Merkez',
+    lat: 39.90,
+    lon: 41.27,
+    type: 'car',
+    label: 'left',
+    dx: -34,
+    dy: 30,
+    province: 'Erzurum',
+    targetDate: 'Hedeflenen başlangıç: Ağustos 2027',
+  },
+  {
+    id: 'oltu',
+    name: 'Oltu',
+    lat: 40.55,
+    lon: 42.00,
+    type: 'car',
+    label: 'left',
+    dx: 34,
+    dy: -12,
+    province: 'Erzurum',
+    targetDate: 'Hedeflenen başlangıç: Ağustos 2027',
+  },
+  {
+    id: 'kars-merkez',
+    name: 'Kars Merkez',
+    lat: 40.60,
+    lon: 43.10,
+    type: 'car',
+    dx: 28,
+    dy: 0,
+    province: 'Kars',
+    targetDate: 'Hedeflenen başlangıç: Ağustos 2027',
+  },
+  {
+    id: 'bitlis-merkez',
+    name: 'Bitlis Merkez',
+    lat: 38.40,
+    lon: 42.11,
+    type: 'car',
+    label: 'left',
+    dx: -44,
+    dy: 34,
+    province: 'Bitlis',
+    targetDate: 'Hedeflenen başlangıç: Ağustos 2027',
+  },
+  {
+    id: 'ardahan-merkez',
+    name: 'Ardahan Merkez',
+    lat: 41.11,
+    lon: 42.70,
+    type: 'car',
+    dx: 4,
+    dy: -28,
+    province: 'Ardahan',
+    targetDate: 'Hedeflenen başlangıç: Ağustos 2027',
+  },
+  {
+    id: 'van-merkez',
+    name: 'Van Merkez',
+    lat: 38.50,
+    lon: 43.38,
+    type: 'car',
+    label: 'left',
+    dx: 38,
+    dy: 32,
+    province: 'Van',
+    targetDate: 'Hedeflenen başlangıç: Ağustos 2027',
+  },
+  {
+    id: 'ercis',
+    name: 'Erciş',
+    lat: 39.03,
+    lon: 43.36,
+    type: 'car',
+    label: 'left',
+    dx: -38,
+    dy: -18,
+    province: 'Van',
+    targetDate: 'Hedeflenen başlangıç: Ağustos 2027',
+  },
+  {
+    id: 'eskisehir-merkez-1',
+    name: 'Eskişehir Merkez 1',
+    lat: 39.77,
+    lon: 30.49,
+    type: 'car',
+    label: 'left',
+    dx: -40,
+    dy: 28,
+    province: 'Eskişehir',
+    targetDate: 'Hedeflenen başlangıç: Ağustos 2027',
+    isProvisionalDraft: true,
+    provisionalNote: 'KAP bildirimine göre planlanan il taslağıdır; kesin lokasyon kamuya açık değildir.',
+  },
+  {
+    id: 'eskisehir-merkez-2',
+    name: 'Eskişehir Merkez 2',
+    lat: 39.77,
+    lon: 30.60,
+    type: 'car',
+    dx: 42,
+    dy: 26,
+    province: 'Eskişehir',
+    targetDate: 'Hedeflenen başlangıç: Ağustos 2027',
+    isProvisionalDraft: true,
+    provisionalNote: 'KAP bildirimine göre planlanan il taslağıdır; kesin lokasyon kamuya açık değildir.',
+  },
+  {
+    id: 'sivrihisar',
+    name: 'Sivrihisar',
+    lat: 39.45,
+    lon: 31.54,
+    type: 'car',
+    dx: 28,
+    dy: 28,
+    province: 'Eskişehir',
+    targetDate: 'Hedeflenen başlangıç: Ağustos 2027',
+    isProvisionalDraft: true,
+    provisionalNote: 'KAP bildirimine göre planlanan il taslağıdır; kesin lokasyon kamuya açık değildir.',
+  },
+  {
+    id: 'bilecik-merkez',
+    name: 'Bilecik Merkez',
+    lat: 40.14,
+    lon: 29.98,
+    type: 'car',
+    label: 'left',
+    dx: -35,
+    dy: -22,
+    province: 'Bilecik',
+    targetDate: 'Hedeflenen başlangıç: Ağustos 2027',
+    isProvisionalDraft: true,
+    provisionalNote: 'KAP bildirimine göre planlanan il taslağıdır; kesin lokasyon kamuya açık değildir.',
+  },
+  {
+    id: 'bozuyuk',
+    name: 'Bozüyük',
+    lat: 39.91,
+    lon: 30.04,
+    type: 'car',
+    dx: 18,
+    dy: 16,
+    province: 'Bilecik',
+    targetDate: 'Hedeflenen başlangıç: Ağustos 2027',
+    isProvisionalDraft: true,
+    provisionalNote: 'KAP bildirimine göre planlanan il taslağıdır; kesin lokasyon kamuya açık değildir.',
+  },
+  {
+    id: 'holding-merkezi',
+    name: 'Holding Merkezi',
+    lat: 41.09,
+    lon: 29.09,
+    type: 'hq',
+    province: 'İstanbul',
+    description: 'Best Brands Enerji Grubu Genel Merkezi',
+  },
 ];
+
 const BOUNDS = { west: 24, east: 47, north: 44, south: 34 };
 
-function Symbol({ type }: Pick<Location, 'type'>) {
-  if (type === 'solar') return <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m18.6 3-10 14h7.1L13.8 29 24 13.8h-7.1L18.6 3Z" /></svg>;
-  if (type === 'car') return <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11.5"/><path className={styles.check} d="m10.2 16.4 3.7 3.7 8-8" /></svg>;
-  return <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 27V9l9-5 9 5v18M12 11h2m4 0h2m-8 5h2m4 0h2m-8 5h2m4 0h2" /></svg>;
+function Symbol({ type }: Pick<LocationItem, 'type'>) {
+  if (type === 'solar') {
+    return (
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="m18.6 3-10 14h7.1L13.8 29 24 13.8h-7.1L18.6 3Z" />
+      </svg>
+    );
+  }
+  if (type === 'car') {
+    return (
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="11.5" />
+        <path className={styles.check} d="m10.2 16.4 3.7 3.7 8-8" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M7 27V9l9-5 9 5v18M12 11h2m4 0h2m-8 5h2m4 0h2m-8 5h2m4 0h2" />
+    </svg>
+  );
 }
 
 export function NetworkMap() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
-  const pinsRef = useRef<Array<HTMLDivElement | null>>([]);
+  const pinsRef = useRef<Array<HTMLButtonElement | null>>([]);
   const filmRef = useRef<HTMLVideoElement>(null);
   const animationRef = useRef({ start: 0, playing: false, completed: false });
   const [assetsReady, setAssetsReady] = useState(false);
   const [filmReady, setFilmReady] = useState(false);
   const [playId, setPlayId] = useState(0);
   const [stage, setStage] = useState<'idle' | 'flight' | 'network' | 'complete'>('idle');
-  const pinPositions = useMemo(() => LOCATIONS.map((location) => ({ ...location, x: ((location.lon - BOUNDS.west) / (BOUNDS.east - BOUNDS.west)) * 100, y: ((BOUNDS.north - location.lat) / (BOUNDS.north - BOUNDS.south)) * 100 })), []);
+  const [selectedLocation, setSelectedLocation] = useState<LocationItem | null>(null);
+  const [isClosing, setIsClosing] = useState(false);
+  const selectedLocationIdRef = useRef<string | null>(null);
+  const cardAnchorRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const cardDimensionsRef = useRef<{ width: number; height: number }>({ width: 290, height: 160 });
+  const closingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastFocusedElementRef = useRef<HTMLElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  const isInteractive = stage === 'complete';
+
+  const pinPositions = useMemo(
+    () =>
+      LOCATIONS.map((location) => ({
+        ...location,
+        x: ((location.lon - BOUNDS.west) / (BOUNDS.east - BOUNDS.west)) * 100,
+        y: ((BOUNDS.north - location.lat) / (BOUNDS.north - BOUNDS.south)) * 100,
+      })),
+    []
+  );
 
   const play = useCallback(() => {
     if (!assetsReady || !filmReady || animationRef.current.playing) return;
+    setSelectedLocation(null);
+    selectedLocationIdRef.current = null;
     if (filmRef.current) {
       filmRef.current.currentTime = 0;
       filmRef.current.playbackRate = 4;
       void filmRef.current.play();
     }
-    setPlayId((value) => value + 1); setStage('flight');
+    setPlayId((value) => value + 1);
+    setStage('flight');
     animationRef.current = { start: performance.now(), playing: true, completed: false };
   }, [assetsReady, filmReady]);
 
-  useEffect(() => {
-    const host = canvasHostRef.current, section = sectionRef.current;
-    if (!host || !section) return;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.13; host.appendChild(renderer.domElement);
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, .01, 80), loader = new THREE.TextureLoader();
-    const geo=(lat:number,lon:number)=>new THREE.Vector3(Math.cos(lat*Math.PI/180)*Math.cos(lon*Math.PI/180),Math.sin(lat*Math.PI/180),-Math.cos(lat*Math.PI/180)*Math.sin(lon*Math.PI/180)).normalize();
-    const readiness={earth:false,map:false,space:false};const markReady=()=>{if(readiness.earth&&readiness.map&&readiness.space)setAssetsReady(true);};
-    const mapPreload=new Image();mapPreload.onload=()=>{readiness.map=true;markReady();};mapPreload.src='/assets/turkey-satellite.jpg';
-    const spacePreload=new Image();spacePreload.onload=()=>{readiness.space=true;markReady();};spacePreload.src='/assets/cinematic-starfield.png';
-    const earthTexture = loader.load('/assets/earth-day-8k.jpg', () => { readiness.earth=true;markReady(); });
-    earthTexture.colorSpace = THREE.SRGBColorSpace; earthTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();earthTexture.minFilter=THREE.LinearMipmapLinearFilter;earthTexture.magFilter=THREE.LinearFilter;earthTexture.generateMipmaps=true;
-    const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 256, 192), new THREE.MeshPhysicalMaterial({ map: earthTexture, roughness: .67, metalness: .01, clearcoat: .12, clearcoatRoughness: .78 })); scene.add(earth);
-    const detailTexture=loader.load('/assets/turkey-satellite.jpg');detailTexture.colorSpace=THREE.SRGBColorSpace;detailTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();detailTexture.minFilter=THREE.LinearMipmapLinearFilter;detailTexture.magFilter=THREE.LinearFilter;
-    const patchColumns=184,patchRows=88,patchPositions:number[]=[],patchUvs:number[]=[],patchIndices:number[]=[];
-    for(let row=0;row<=patchRows;row++){const v=row/patchRows,lat=BOUNDS.south+(BOUNDS.north-BOUNDS.south)*v;for(let column=0;column<=patchColumns;column++){const u=column/patchColumns,lon=BOUNDS.west+(BOUNDS.east-BOUNDS.west)*u;const point=geo(lat,lon).multiplyScalar(1.003);patchPositions.push(point.x,point.y,point.z);patchUvs.push(u,v);}}
-    for(let row=0;row<patchRows;row++){for(let column=0;column<patchColumns;column++){const a=row*(patchColumns+1)+column,b=a+1,c=a+patchColumns+1,d=c+1;patchIndices.push(a,c,b,b,c,d);}}
-    const patchGeometry=new THREE.BufferGeometry();patchGeometry.setAttribute('position',new THREE.Float32BufferAttribute(patchPositions,3));patchGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(patchUvs,2));patchGeometry.setIndex(patchIndices);patchGeometry.computeVertexNormals();
-    const smoothstep=(min:number,max:number,value:number)=>{const t=THREE.MathUtils.clamp((value-min)/(max-min),0,1);return t*t*(3-2*t);};const maskSize=256,maskData=new Uint8Array(maskSize*maskSize*4);for(let y=0;y<maskSize;y++){for(let x=0;x<maskSize;x++){const u=x/(maskSize-1),v=y/(maskSize-1),edge=Math.min(u,1-u,v,1-v),value=Math.round(smoothstep(0,.19,edge)*255),offset=(y*maskSize+x)*4;maskData[offset]=value;maskData[offset+1]=value;maskData[offset+2]=value;maskData[offset+3]=255;}}const detailMask=new THREE.DataTexture(maskData,maskSize,maskSize,THREE.RGBAFormat);detailMask.needsUpdate=true;
-    const detailMaterial=new THREE.MeshBasicMaterial({map:detailTexture,alphaMap:detailMask,transparent:true,opacity:0,depthTest:false,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});const detailPatch=new THREE.Mesh(patchGeometry,detailMaterial);detailPatch.renderOrder=20;scene.add(detailPatch);
-    scene.add(new THREE.AmbientLight(0xaec2d5, .84)); const sun=new THREE.DirectionalLight(0xfff7ec,3.8);sun.position.set(-3,3.5,6);scene.add(sun);const fill=new THREE.DirectionalLight(0x7894b2,.58);fill.position.set(5,-1,-4);scene.add(fill);
-    const startDirection=geo(22,76),turkeyDirection=geo(38.35,37),flightRotation=new THREE.Quaternion().setFromUnitVectors(startDirection,turkeyDirection);
-    earth.rotation.y=0;camera.position.copy(startDirection).multiplyScalar(3.28);camera.lookAt(0,0,0);
-    const controls=new OrbitControls(camera,renderer.domElement);controls.enabled=false;controls.enablePan=false;controls.enableZoom=false;controls.enableDamping=true;controls.dampingFactor=.075;controls.rotateSpeed=.34;controls.minDistance=1.21;controls.maxDistance=1.52;controls.target.set(0,0,0);
-    let userTurning=false,returnAt=0;const onControlStart=()=>{userTurning=true;returnAt=Infinity;};const onControlEnd=()=>{userTurning=false;returnAt=performance.now()+1700;};controls.addEventListener('start',onControlStart);controls.addEventListener('end',onControlEnd);
-    const locationVectors=LOCATIONS.map(location=>geo(location.lat,location.lon).multiplyScalar(1.012));
-    const visibility={current:false};let raf=0,lastStage='idle';const observer=new IntersectionObserver(([entry])=>{visibility.current=entry.isIntersecting;},{threshold:.12});observer.observe(section);
-    const resize=()=>{const {width,height}=section.getBoundingClientRect();renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();};const ro=new ResizeObserver(resize);ro.observe(section);resize();
-    const render=(now:number)=>{const animation=animationRef.current;let flight=animation.completed?1:0,network=animation.completed?1:0;if(animation.playing){const elapsed=(now-animation.start)/1000;flight=THREE.MathUtils.clamp(elapsed/2.7,0,1);network=THREE.MathUtils.clamp((elapsed-2.55)/2.65,0,1);const next=elapsed<2.55?'flight':elapsed<5.2?'network':'complete';if(next!==lastStage){lastStage=next;setStage(next);}if(elapsed>=5.2){animationRef.current={...animationRef.current,playing:false,completed:true};returnAt=now+1400;}}const smooth=(value:number)=>value*value*(3-2*value);const journey=Math.pow(flight,2.15);const orbit=smooth(THREE.MathUtils.clamp(flight/.52,0,1));const dolly=smooth(THREE.MathUtils.clamp((flight-.10)/.90,0,1));const idleTurn=animation.playing||animation.completed?0:Math.sin(now*.00012)*.022;if(animation.playing||!animation.completed){const rotation=new THREE.Quaternion().slerpQuaternions(new THREE.Quaternion(),flightRotation,orbit);const direction=startDirection.clone().applyAxisAngle(new THREE.Vector3(0,1,0),idleTurn).applyQuaternion(rotation);camera.position.copy(direction).multiplyScalar(THREE.MathUtils.lerp(3.28,1.27,dolly));camera.up.set(Math.sin(flight*Math.PI)*.055,1,Math.sin(flight*Math.PI*2)*.012).normalize();camera.lookAt(0,0,0);}controls.enabled=animation.completed&&!animation.playing;if(controls.enabled){controls.update();if(!userTurning&&now>returnAt){const radius=THREE.MathUtils.lerp(camera.position.length(),1.27,.035);const current=camera.position.clone().normalize();current.lerp(turkeyDirection,.035).normalize();camera.position.copy(current.multiplyScalar(radius));camera.lookAt(0,0,0);}}camera.updateMatrixWorld();if(!animation.playing&&!animation.completed)earth.rotation.y+=visibility.current?.00007:0;detailPatch.rotation.copy(earth.rotation);detailMaterial.opacity=smooth(THREE.MathUtils.clamp((flight-.72)/.22,0,1))*.92;const cloud=flight<.80?0:flight<.91?smooth((flight-.80)/.11):flight<.97?1-smooth((flight-.91)/.06):0;section.style.setProperty('--flight',flight.toFixed(4));section.style.setProperty('--journey',journey.toFixed(4));section.style.setProperty('--cloud',cloud.toFixed(4));section.style.setProperty('--network',network.toFixed(4));const cameraFacing=camera.position.clone().normalize();locationVectors.forEach((local,index)=>{const element=pinsRef.current[index];if(!element)return;const world=local.clone().applyEuler(earth.rotation);const facing=world.clone().normalize().dot(cameraFacing);const projected=world.clone().project(camera);const visible=network>.02&&facing>.28&&Math.abs(projected.x)<1.08&&Math.abs(projected.y)<1.08;element.style.left=`${(projected.x*.5+.5)*100}%`;element.style.top=`${(-projected.y*.5+.5)*100}%`;element.style.visibility=visible?'visible':'hidden';element.style.opacity=visible?String(Math.min(1,network*3)):'0';});if(visibility.current)renderer.render(scene,camera);raf=requestAnimationFrame(render);};raf=requestAnimationFrame(render);
-    return()=>{cancelAnimationFrame(raf);observer.disconnect();ro.disconnect();controls.removeEventListener('start',onControlStart);controls.removeEventListener('end',onControlEnd);controls.dispose();earthTexture.dispose();detailTexture.dispose();detailMask.dispose();scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Points){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}});renderer.dispose();renderer.domElement.remove();};
+  const openCard = useCallback(
+    (pin: LocationItem, element: HTMLButtonElement | null) => {
+      if (!isInteractive) return;
+      if (closingTimeoutRef.current) {
+        clearTimeout(closingTimeoutRef.current);
+        closingTimeoutRef.current = null;
+      }
+      lastFocusedElementRef.current = element;
+      setIsClosing(false);
+      setSelectedLocation(pin);
+      selectedLocationIdRef.current = pin.id;
+    },
+    [isInteractive]
+  );
+
+  const closeCard = useCallback(() => {
+    if (closingTimeoutRef.current) clearTimeout(closingTimeoutRef.current);
+    setIsClosing(true);
+    closingTimeoutRef.current = setTimeout(() => {
+      setSelectedLocation(null);
+      selectedLocationIdRef.current = null;
+      setIsClosing(false);
+      lastFocusedElementRef.current?.focus();
+    }, 180);
   }, []);
 
-  return <section ref={sectionRef} className={styles.section} id="yatirim-agimiz" aria-label="Türkiye yatırım haritası">
-    <div className={styles.space} aria-hidden="true"/><video ref={filmRef} className={styles.earthFilm} src="/assets/nasa-earth-intro.mp4" autoPlay muted loop playsInline preload="auto" onCanPlay={()=>setFilmReady(true)} aria-hidden="true"/><div ref={canvasHostRef} className={styles.globe} aria-hidden="true"/><div className={styles.vignette} aria-hidden="true"/><div className={styles.clouds} aria-hidden="true"><i/><i/><i/></div>
-    <div className={styles.globePins} aria-hidden={stage==='idle'} key={playId}>{pinPositions.map((pin,index)=>{const dx=pin.dx??0,dy=pin.dy??0;return <div ref={element=>{pinsRef.current[index]=element;}} className={styles.pin} data-type={pin.type} data-label={pin.label??'right'} style={{'--delay':`${index*58}ms`,'--dx':`${dx}px`,'--dy':`${dy}px`,'--line':`${Math.hypot(dx,dy)}px`,'--angle':`${Math.atan2(dy,dx)}rad`} as React.CSSProperties} key={pin.name}><span className={styles.ripple}/><span className={styles.symbol}><Symbol type={pin.type}/></span><strong>{pin.name}</strong></div>})}</div>
-    {stage==='idle'&&<div className={styles.launch}><span>BEST BRANDS • TÜRKİYE YATIRIM AĞI</span><button type="button" onClick={play} disabled={!assetsReady||!filmReady}><i aria-hidden="true"/>{assetsReady&&filmReady?'Yatırım Ağını Keşfet':'Sahne hazırlanıyor'}</button></div>}
-    {stage==='complete'&&<button className={styles.replay} type="button" onClick={play}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7"/></svg>Tekrar İzle</button>}
-    <div className={styles.credit}>Dünya ve harita: NASA/GSFC Blue Marble</div>
-  </section>;
+  const measureCard = useCallback((node: HTMLDivElement | null) => {
+    cardRef.current = node;
+    if (node) {
+      const rect = node.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        cardDimensionsRef.current = { width: rect.width, height: rect.height };
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!selectedLocation) return;
+    const handleClick = (e: MouseEvent) => {
+      const cardEl = cardRef.current;
+      if (!cardEl) return;
+      const target = e.target as Node | null;
+      if (cardEl.contains(target)) return;
+      const isPinClick = pinsRef.current.some((p) => p && p.contains(target));
+      if (isPinClick) return;
+      closeCard();
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeCard();
+      }
+    };
+
+    const timer = setTimeout(() => {
+      window.addEventListener('click', handleClick);
+    }, 50);
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('click', handleClick);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedLocation, closeCard]);
+
+  useEffect(() => {
+    const host = canvasHostRef.current,
+      section = sectionRef.current;
+    if (!host || !section) return;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.AgXToneMapping;
+    renderer.toneMappingExposure = 1.13;
+    host.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene(),
+      camera = new THREE.PerspectiveCamera(36, 1, 0.01, 80),
+      loader = new THREE.TextureLoader();
+
+    const geo = (lat: number, lon: number) =>
+      new THREE.Vector3(
+        Math.cos((lat * Math.PI) / 180) * Math.cos((lon * Math.PI) / 180),
+        Math.sin((lat * Math.PI) / 180),
+        -Math.cos((lat * Math.PI) / 180) * Math.sin((lon * Math.PI) / 180)
+      ).normalize();
+
+    const readiness = { earth: false, map: false, space: false };
+    const markReady = () => {
+      if (readiness.earth && readiness.map && readiness.space) setAssetsReady(true);
+    };
+
+    const mapPreload = new Image();
+    mapPreload.onload = () => {
+      readiness.map = true;
+      markReady();
+    };
+    mapPreload.src = '/assets/turkey-satellite.jpg';
+
+    const spacePreload = new Image();
+    spacePreload.onload = () => {
+      readiness.space = true;
+      markReady();
+    };
+    spacePreload.src = '/assets/cinematic-starfield.png';
+
+    const earthTexture = loader.load('/assets/earth-day-8k.jpg', () => {
+      readiness.earth = true;
+      markReady();
+    });
+    earthTexture.colorSpace = THREE.SRGBColorSpace;
+    earthTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    earthTexture.minFilter = THREE.LinearMipmapLinearFilter;
+    earthTexture.magFilter = THREE.LinearFilter;
+    earthTexture.generateMipmaps = true;
+
+    const earth = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 256, 192),
+      new THREE.MeshPhysicalMaterial({
+        map: earthTexture,
+        roughness: 0.67,
+        metalness: 0.01,
+        clearcoat: 0.12,
+        clearcoatRoughness: 0.78,
+      })
+    );
+    scene.add(earth);
+
+    const detailTexture = loader.load('/assets/turkey-satellite.jpg');
+    detailTexture.colorSpace = THREE.SRGBColorSpace;
+    detailTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    detailTexture.minFilter = THREE.LinearMipmapLinearFilter;
+    detailTexture.magFilter = THREE.LinearFilter;
+
+    const patchColumns = 184,
+      patchRows = 88,
+      patchPositions: number[] = [],
+      patchUvs: number[] = [],
+      patchIndices: number[] = [];
+
+    for (let row = 0; row <= patchRows; row++) {
+      const v = row / patchRows,
+        lat = BOUNDS.south + (BOUNDS.north - BOUNDS.south) * v;
+      for (let column = 0; column <= patchColumns; column++) {
+        const u = column / patchColumns,
+          lon = BOUNDS.west + (BOUNDS.east - BOUNDS.west) * u;
+        const point = geo(lat, lon).multiplyScalar(1.003);
+        patchPositions.push(point.x, point.y, point.z);
+        patchUvs.push(u, v);
+      }
+    }
+    for (let row = 0; row < patchRows; row++) {
+      for (let column = 0; column < patchColumns; column++) {
+        const a = row * (patchColumns + 1) + column,
+          b = a + 1,
+          c = a + patchColumns + 1,
+          d = c + 1;
+        patchIndices.push(a, c, b, b, c, d);
+      }
+    }
+
+    const patchGeometry = new THREE.BufferGeometry();
+    patchGeometry.setAttribute('position', new THREE.Float32BufferAttribute(patchPositions, 3));
+    patchGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(patchUvs, 2));
+    patchGeometry.setIndex(patchIndices);
+    patchGeometry.computeVertexNormals();
+
+    const smoothstep = (min: number, max: number, value: number) => {
+      const t = THREE.MathUtils.clamp((value - min) / (max - min), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+
+    const maskSize = 256,
+      maskData = new Uint8Array(maskSize * maskSize * 4);
+    for (let y = 0; y < maskSize; y++) {
+      for (let x = 0; x < maskSize; x++) {
+        const u = x / (maskSize - 1),
+          v = y / (maskSize - 1),
+          edge = Math.min(u, 1 - u, v, 1 - v),
+          value = Math.round(smoothstep(0, 0.19, edge) * 255),
+          offset = (y * maskSize + x) * 4;
+        maskData[offset] = value;
+        maskData[offset + 1] = value;
+        maskData[offset + 2] = value;
+        maskData[offset + 3] = 255;
+      }
+    }
+
+    const detailMask = new THREE.DataTexture(maskData, maskSize, maskSize, THREE.RGBAFormat);
+    detailMask.needsUpdate = true;
+
+    const detailMaterial = new THREE.MeshBasicMaterial({
+      map: detailTexture,
+      alphaMap: detailMask,
+      transparent: true,
+      opacity: 0,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+      side: THREE.DoubleSide,
+    });
+    const detailPatch = new THREE.Mesh(patchGeometry, detailMaterial);
+    detailPatch.renderOrder = 20;
+    scene.add(detailPatch);
+
+    scene.add(new THREE.AmbientLight(0xaec2d5, 0.84));
+    const sun = new THREE.DirectionalLight(0xfff7ec, 3.8);
+    sun.position.set(-3, 3.5, 6);
+    scene.add(sun);
+    const fill = new THREE.DirectionalLight(0x7894b2, 0.58);
+    fill.position.set(5, -1, -4);
+    scene.add(fill);
+
+    const startDirection = geo(22, 76),
+      turkeyDirection = geo(38.35, 37),
+      flightRotation = new THREE.Quaternion().setFromUnitVectors(startDirection, turkeyDirection);
+
+    earth.rotation.y = 0;
+    camera.position.copy(startDirection).multiplyScalar(3.28);
+    camera.lookAt(0, 0, 0);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enabled = false;
+    controls.enablePan = false;
+    controls.enableZoom = false;
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.075;
+    controls.rotateSpeed = 0.34;
+    controls.minDistance = 1.21;
+    controls.maxDistance = 1.52;
+    controls.target.set(0, 0, 0);
+
+    let userTurning = false,
+      returnAt = 0;
+    const onControlStart = () => {
+      userTurning = true;
+      returnAt = Infinity;
+    };
+    const onControlEnd = () => {
+      userTurning = false;
+      returnAt = performance.now() + 1700;
+    };
+    controls.addEventListener('start', onControlStart);
+    controls.addEventListener('end', onControlEnd);
+
+    const locationVectors = LOCATIONS.map((location) => geo(location.lat, location.lon).multiplyScalar(1.012));
+    const visibility = { current: false };
+    let raf = 0,
+      lastStage = 'idle';
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visibility.current = entry.isIntersecting;
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(section);
+
+    const resize = () => {
+      const { width, height } = section.getBoundingClientRect();
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    };
+    const ro = new ResizeObserver(resize);
+    ro.observe(section);
+    resize();
+
+    const render = (now: number) => {
+      const animation = animationRef.current;
+      let flight = animation.completed ? 1 : 0,
+        network = animation.completed ? 1 : 0;
+      if (animation.playing) {
+        const elapsed = (now - animation.start) / 1000;
+        flight = THREE.MathUtils.clamp(elapsed / 2.7, 0, 1);
+        network = THREE.MathUtils.clamp((elapsed - 2.55) / 2.65, 0, 1);
+        const next = elapsed < 2.55 ? 'flight' : elapsed < 5.2 ? 'network' : 'complete';
+        if (next !== lastStage) {
+          lastStage = next;
+          setStage(next);
+        }
+        if (elapsed >= 5.2) {
+          animationRef.current = { ...animationRef.current, playing: false, completed: true };
+          returnAt = now + 1400;
+        }
+      }
+      const smooth = (value: number) => value * value * (3 - 2 * value);
+      const journey = Math.pow(flight, 2.15);
+      const orbit = smooth(THREE.MathUtils.clamp(flight / 0.52, 0, 1));
+      const dolly = smooth(THREE.MathUtils.clamp((flight - 0.1) / 0.9, 0, 1));
+      const idleTurn = animation.playing || animation.completed ? 0 : Math.sin(now * 0.00012) * 0.022;
+
+      if (animation.playing || !animation.completed) {
+        const rotation = new THREE.Quaternion().slerpQuaternions(new THREE.Quaternion(), flightRotation, orbit);
+        const direction = startDirection.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), idleTurn).applyQuaternion(rotation);
+        camera.position.copy(direction).multiplyScalar(THREE.MathUtils.lerp(3.28, 1.27, dolly));
+        camera.up.set(Math.sin(flight * Math.PI) * 0.055, 1, Math.sin(flight * Math.PI * 2) * 0.012).normalize();
+        camera.lookAt(0, 0, 0);
+      }
+      controls.enabled = animation.completed && !animation.playing;
+      if (controls.enabled) {
+        controls.update();
+        if (!userTurning && now > returnAt) {
+          const radius = THREE.MathUtils.lerp(camera.position.length(), 1.27, 0.035);
+          const current = camera.position.clone().normalize();
+          current.lerp(turkeyDirection, 0.035).normalize();
+          camera.position.copy(current.multiplyScalar(radius));
+          camera.lookAt(0, 0, 0);
+        }
+      }
+      camera.updateMatrixWorld();
+      if (!animation.playing && !animation.completed) earth.rotation.y += visibility.current ? 0.00007 : 0;
+      detailPatch.rotation.copy(earth.rotation);
+      detailMaterial.opacity = smooth(THREE.MathUtils.clamp((flight - 0.72) / 0.22, 0, 1)) * 0.92;
+      const cloud = flight < 0.8 ? 0 : flight < 0.91 ? smooth((flight - 0.8) / 0.11) : flight < 0.97 ? 1 - smooth((flight - 0.91) / 0.06) : 0;
+
+      section.style.setProperty('--flight', flight.toFixed(4));
+      section.style.setProperty('--journey', journey.toFixed(4));
+      section.style.setProperty('--cloud', cloud.toFixed(4));
+      section.style.setProperty('--network', network.toFixed(4));
+
+      const cameraFacing = camera.position.clone().normalize();
+      locationVectors.forEach((local, index) => {
+        const element = pinsRef.current[index];
+        if (!element) return;
+        const world = local.clone().applyEuler(earth.rotation);
+        const facing = world.clone().normalize().dot(cameraFacing);
+        const projected = world.clone().project(camera);
+        const visible = network > 0.02 && facing > 0.28 && Math.abs(projected.x) < 1.08 && Math.abs(projected.y) < 1.08;
+        element.style.left = `${(projected.x * 0.5 + 0.5) * 100}%`;
+        element.style.top = `${(-projected.y * 0.5 + 0.5) * 100}%`;
+        element.style.visibility = visible ? 'visible' : 'hidden';
+        element.style.opacity = visible ? String(Math.min(1, network * 3)) : '0';
+      });
+
+      const selectedId = selectedLocationIdRef.current;
+      const cardAnchor = cardAnchorRef.current;
+      if (selectedId && cardAnchor && section) {
+        const selectedIndex = LOCATIONS.findIndex((l) => l.id === selectedId);
+        if (selectedIndex !== -1) {
+          const local = locationVectors[selectedIndex];
+          const pin = LOCATIONS[selectedIndex];
+          const world = local.clone().applyEuler(earth.rotation);
+          const facing = world.clone().normalize().dot(cameraFacing);
+          const projected = world.clone().project(camera);
+          const visible = network > 0.02 && facing > 0.28 && Math.abs(projected.x) < 1.08 && Math.abs(projected.y) < 1.08;
+
+          if (!visible) {
+            cardAnchor.style.opacity = '0';
+            cardAnchor.style.pointerEvents = 'none';
+          } else {
+            cardAnchor.style.opacity = '1';
+            cardAnchor.style.pointerEvents = 'auto';
+
+            const sectionW = section.clientWidth;
+            const sectionH = section.clientHeight;
+            const pinScreenX = (projected.x * 0.5 + 0.5) * sectionW + (pin.dx ?? 0);
+            const pinScreenY = (-projected.y * 0.5 + 0.5) * sectionH + (pin.dy ?? 0);
+
+            const cardW = cardDimensionsRef.current.width || 290;
+            const cardH = cardDimensionsRef.current.height || 160;
+
+            const placement = computeCardPlacement(
+              pinScreenX,
+              pinScreenY,
+              sectionW,
+              sectionH,
+              cardW,
+              cardH,
+              pin.label ?? 'right'
+            );
+
+            cardAnchor.style.transform = `translate3d(${Math.round(placement.x)}px, ${Math.round(placement.y)}px, 0)`;
+            if (cardAnchor.getAttribute('data-placement') !== placement.side) {
+              cardAnchor.setAttribute('data-placement', placement.side);
+            }
+            cardAnchor.style.setProperty('--pointer-offset', `${Math.round(placement.pointerOffset)}px`);
+          }
+        }
+      }
+
+      if (visibility.current) renderer.render(scene, camera);
+      raf = requestAnimationFrame(render);
+    };
+
+    raf = requestAnimationFrame(render);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      ro.disconnect();
+      controls.removeEventListener('start', onControlStart);
+      controls.removeEventListener('end', onControlEnd);
+      controls.dispose();
+      earthTexture.dispose();
+      detailTexture.dispose();
+      detailMask.dispose();
+      scene.traverse((o) => {
+        if (o instanceof THREE.Mesh || o instanceof THREE.Points) {
+          o.geometry.dispose();
+          (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());
+        }
+      });
+      renderer.dispose();
+      renderer.domElement.remove();
+    };
+  }, []);
+
+  return (
+    <section ref={sectionRef} className={styles.section} id="yatirim-agimiz" aria-label="Türkiye yatırım haritası">
+      <div className={styles.space} aria-hidden="true" />
+      <video
+        ref={filmRef}
+        className={styles.earthFilm}
+        src="/assets/nasa-earth-intro.mp4"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        onCanPlay={() => setFilmReady(true)}
+        aria-hidden="true"
+      />
+      <div ref={canvasHostRef} className={styles.globe} aria-hidden="true" />
+      <div className={styles.vignette} aria-hidden="true" />
+      <div className={styles.clouds} aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+
+      <div className={styles.globePins} aria-hidden={stage === 'idle'} key={playId}>
+        {pinPositions.map((pin, index) => {
+          const dx = pin.dx ?? 0,
+            dy = pin.dy ?? 0;
+          const isSelected = selectedLocation?.id === pin.id;
+          return (
+            <button
+              ref={(element) => {
+                pinsRef.current[index] = element;
+              }}
+              key={pin.id}
+              type="button"
+              className={`${styles.pin} ${isInteractive ? styles.interactive : ''} ${isSelected ? styles.active : ''}`}
+              data-type={pin.type}
+              data-label={pin.label ?? 'right'}
+              data-active={isSelected ? 'true' : 'false'}
+              tabIndex={isInteractive ? 0 : -1}
+              onClick={(e) => {
+                e.stopPropagation();
+                openCard(pin, pinsRef.current[index]);
+              }}
+              aria-label={`${pin.name} - ${
+                pin.type === 'solar'
+                  ? 'Güneş Enerjisi Santrali Detayı'
+                  : pin.type === 'car'
+                  ? 'Araç Muayene İstasyonu Detayı'
+                  : 'Holding Merkezi Detayı'
+              }`}
+              aria-haspopup="dialog"
+              aria-expanded={isSelected}
+              style={
+                {
+                  '--delay': `${index * 58}ms`,
+                  '--dx': `${dx}px`,
+                  '--dy': `${dy}px`,
+                  '--line': `${Math.hypot(dx, dy)}px`,
+                  '--angle': `${Math.atan2(dy, dx)}rad`,
+                } as React.CSSProperties
+              }
+            >
+              <span className={styles.ripple} />
+              <span className={styles.symbol}>
+                <Symbol type={pin.type} />
+              </span>
+              <strong>{pin.name}</strong>
+            </button>
+          );
+        })}
+      </div>
+
+      {isInteractive && !selectedLocation && (
+        <div className={styles.mapHint} aria-hidden="true">
+          <span className={styles.hintDot} />
+          <span>Tesis detayları için pin veya etiketlere tıklayın</span>
+        </div>
+      )}
+
+      {/* Anchored Floating Info Card */}
+      <div
+        ref={cardAnchorRef}
+        className={styles.cardAnchor}
+        style={{
+          display: selectedLocation ? 'block' : 'none',
+        }}
+      >
+        {selectedLocation && (
+          <div
+            ref={measureCard}
+            key={selectedLocation.id}
+            className={`${styles.card} ${isClosing ? styles.closing : ''}`}
+            role="dialog"
+            aria-labelledby="card-title"
+          >
+            <span className={styles.cardPointer} aria-hidden="true" />
+
+            <div className={styles.cardHeader}>
+              <div className={styles.cardCategory}>
+                <span
+                  className={`${styles.cardCategoryDot} ${
+                    selectedLocation.type === 'car'
+                      ? styles.cardCategoryDotCar
+                      : selectedLocation.type === 'hq'
+                      ? styles.cardCategoryDotHq
+                      : ''
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>
+                  {selectedLocation.type === 'solar'
+                    ? 'Güneş Enerjisi Santrali'
+                    : selectedLocation.type === 'car'
+                    ? selectedLocation.isProvisionalDraft
+                      ? 'Araç Muayene • Taslak'
+                      : 'Araç Muayene İstasyonu'
+                    : 'Genel Merkez'}
+                </span>
+              </div>
+              <button
+                ref={closeButtonRef}
+                type="button"
+                className={styles.cardClose}
+                onClick={closeCard}
+                aria-label="Bilgi kartını kapat"
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+                </svg>
+              </button>
+            </div>
+
+            <div className={styles.cardMain}>
+              <h3 id="card-title" className={styles.cardTitle}>
+                {selectedLocation.name}
+              </h3>
+              <p className={styles.cardProvince}>{selectedLocation.province}</p>
+            </div>
+
+            {selectedLocation.type === 'solar' && (
+              <div className={styles.solarSection}>
+                <div className={styles.metricRow}>
+                  <div className={styles.metricCol}>
+                    <span className={styles.metricLabel}>
+                      {selectedLocation.isGroupTotal ? 'Tesis grubu gücü' : 'Kurulu Güç'}
+                    </span>
+                    <span className={styles.metricValue}>
+                      {selectedLocation.rawCapacityMWp ? formatCapacityMWp(selectedLocation.rawCapacityMWp) : ''}
+                    </span>
+                  </div>
+                  <div className={styles.metricDivider} aria-hidden="true" />
+                  <div className={styles.metricCol}>
+                    <span className={styles.metricLabel}>Arazi Alanı</span>
+                    <span className={styles.metricValue}>{selectedLocation.areaDönüm} dönüm</span>
+                  </div>
+                </div>
+                {selectedLocation.scopeNote && (
+                  <p className={styles.scopeNote}>{selectedLocation.scopeNote}</p>
+                )}
+              </div>
+            )}
+
+            {selectedLocation.type === 'car' && (
+              <div className={styles.carSection}>
+                <div className={styles.statusRow}>
+                  <span className={styles.statusDot} aria-hidden="true" />
+                  <span className={styles.statusText}>{selectedLocation.targetDate}</span>
+                </div>
+                {selectedLocation.isProvisionalDraft && selectedLocation.provisionalNote && (
+                  <p className={styles.draftNote}>{selectedLocation.provisionalNote}</p>
+                )}
+              </div>
+            )}
+
+            {selectedLocation.type === 'hq' && (
+              <div className={styles.hqSection}>
+                <p className={styles.hqText}>{selectedLocation.description}</p>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {stage === 'idle' && (
+        <div className={styles.launch}>
+          <span>BEST BRANDS • TÜRKİYE YATIRIM AĞI</span>
+          <button type="button" onClick={play} disabled={!assetsReady || !filmReady}>
+            <i aria-hidden="true" />
+            {assetsReady && filmReady ? 'Yatırım Ağını Keşfet' : 'Sahne hazırlanıyor'}
+          </button>
+        </div>
+      )}
+      {stage === 'complete' && (
+        <button className={styles.replay} type="button" onClick={play}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7" />
+          </svg>
+          Tekrar İzle
+        </button>
+      )}
+      <div className={styles.credit}>Dünya ve harita: NASA/GSFC Blue Marble</div>
+    </section>
+  );
 }

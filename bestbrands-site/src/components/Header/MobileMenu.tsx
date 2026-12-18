@@ -5,6 +5,7 @@ import {
   corporateData,
   investmentsData,
   investorRelationsData,
+  getActiveNavSection,
 } from '../../data/navigationData';
 import { siteConfig } from '../../config/siteConfig';
 
@@ -17,6 +18,8 @@ interface MobileMenuProps {
 export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, triggerButtonRef }) => {
   const [openAccordion, setOpenAccordion] = useState<string | null>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const currentPath = typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : '';
+  const activeSection = getActiveNavSection(currentPath);
 
   const toggleAccordion = (id: string) => {
     setOpenAccordion((prev) => (prev === id ? null : id));
@@ -84,14 +87,17 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, trigger
     >
       <div className={styles.navSection}>
         {headerNavItems.map((item) => {
+          const isCurrentSection = activeSection === item.id;
+
           if (!item.hasDropdown) {
             return (
               <a
                 key={item.id}
                 href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.directLink}
+                target={item.isExternal ? '_blank' : undefined}
+                rel={item.isExternal ? 'noopener noreferrer' : undefined}
+                className={`${styles.directLink} ${isCurrentSection ? styles.isCurrentLink : ''}`}
+                aria-current={isCurrentSection ? 'page' : undefined}
                 onClick={onClose}
                 tabIndex={isOpen ? 0 : -1}
               >
@@ -106,10 +112,11 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, trigger
             <div key={item.id} className={styles.accordionGroup}>
               <button
                 type="button"
-                className={`${styles.accordionHeader} ${isExpanded ? styles.isHeaderActive : ''}`}
+                className={`${styles.accordionHeader} ${isExpanded ? styles.isHeaderActive : ''} ${isCurrentSection ? styles.isCurrentSection : ''}`}
                 onClick={() => toggleAccordion(item.id)}
                 aria-expanded={isExpanded}
                 aria-controls={`mobile-panel-${item.id}`}
+                aria-current={isCurrentSection ? 'true' : undefined}
                 tabIndex={isOpen ? 0 : -1}
               >
                 <span>{item.label}</span>
@@ -140,8 +147,8 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, trigger
                       <a
                         key={link.id}
                         href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        target={link.isExternal ? '_blank' : undefined}
+                        rel={link.isExternal ? 'noopener noreferrer' : undefined}
                         className={styles.subLinkItem}
                         onClick={onClose}
                         tabIndex={isExpanded ? 0 : -1}
@@ -160,8 +167,8 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, trigger
                       <a
                         key={card.id}
                         href={card.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        target={card.isExternal ? "_blank" : undefined}
+                        rel={card.isExternal ? "noopener noreferrer" : undefined}
                         className={styles.subLinkItem}
                         onClick={onClose}
                         tabIndex={isExpanded ? 0 : -1}
@@ -175,8 +182,8 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, trigger
                     ))}
                     <a
                       href={investmentsData.allInvestmentsLink.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      target={investmentsData.allInvestmentsLink.isExternal ? "_blank" : undefined}
+                      rel={investmentsData.allInvestmentsLink.isExternal ? "noopener noreferrer" : undefined}
                       className={`${styles.subLinkItem} ${styles.allInvestmentsMobileLink}`}
                       onClick={onClose}
                       tabIndex={isExpanded ? 0 : -1}
@@ -188,9 +195,9 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, trigger
                 )}
 
                 {/* Yatırımcı İlişkileri Akordeon İçeriği */}
-                {item.id === 'yatirimci-iliskileri' && (
+                {(item.id === 'yatirimci-iliskileri' || item.id === 'kurumsal-yonetim') && (
                   <div className={styles.subLinkList}>
-                    {investorRelationsData.columns.flatMap((col) => col.links).map((link) => {
+                    {investorRelationsData.columns.filter((col) => (col.id === 'kurumsal-yonetim') === (item.id === 'kurumsal-yonetim')).flatMap((col) => col.links).map((link) => {
                       if (link.isDisabled) {
                         return (
                           <div
@@ -208,8 +215,8 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, trigger
                         <a
                           key={link.id}
                           href={link.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          target={link.isExternal ? '_blank' : undefined}
+                          rel={link.isExternal ? 'noopener noreferrer' : undefined}
                           className={styles.subLinkItem}
                           onClick={onClose}
                           tabIndex={isExpanded ? 0 : -1}

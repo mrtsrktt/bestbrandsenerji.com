@@ -39,7 +39,7 @@ export function StockTicker() {
   const quote = data.quote;
   const direction = quote ? (quote.change > 0 ? 'up' : quote.change < 0 ? 'down' : 'flat') : 'flat';
   return (
-    <section className={styles.strip} aria-label="BESTE hisse performansı">
+    <section className={styles.strip} data-header-theme="dark" aria-label="BESTE hisse performansı">
       <div className={styles.container}>
         <div className={styles.values}>
           <svg className={styles.chartIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m3 17 6-6 4 4 8-10M15 5h6v6" /></svg>

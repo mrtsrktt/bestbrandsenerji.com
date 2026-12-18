@@ -5,6 +5,8 @@ import type {
   InvestorRelationsPanelData,
 } from '../types/navigation';
 import { siteConfig } from '../config/siteConfig';
+import { findSolarPlantBySlug } from './solarPlants';
+import { getPressNewsBySlug } from './pressNews';
 
 export const headerNavItems: HeaderNavItem[] = [
   {
@@ -26,18 +28,24 @@ export const headerNavItems: HeaderNavItem[] = [
     panelId: 'yatirimci-iliskileri',
   },
   {
+    id: 'kurumsal-yonetim',
+    label: 'Kurumsal Yönetim',
+    hasDropdown: true,
+    panelId: 'kurumsal-yonetim',
+  },
+  {
     id: 'basin-odasi',
     label: 'Basın Odası',
     hasDropdown: false,
-    url: 'https://bestbrandsenerji.com/basin-bulteni/',
-    isExternal: true,
+    url: '/basin-odasi/',
+    isExternal: false,
   },
   {
     id: 'iletisim',
     label: 'İletişim',
     hasDropdown: false,
-    url: 'https://bestbrandsenerji.com/hakkimizda/iletisim/',
-    isExternal: true,
+    url: '/iletisim/',
+    isExternal: false,
   },
 ];
 
@@ -46,44 +54,37 @@ export const corporateData: CorporatePanelData = {
     {
       id: 'hakkimizda',
       label: 'Hakkımızda',
-      url: 'https://bestbrandsenerji.com/hakkimizda/',
+      url: '/kurumsal/#hakkimizda',
       description: 'Geleceğe değer katan sürdürülebilir enerji vizyonumuz',
-      isExternal: true,
+      isExternal: false,
     },
     {
-      id: 'yonetim-kurulu-mesaji',
-      label: 'Yönetim Kurulu Mesajı',
-      url: 'https://bestbrandsenerji.com/yonetim-kurulu-mesaji/',
-      description: 'Grup stratejimiz ve paydaşlarımıza taahhütlerimiz',
-      isExternal: true,
+      id: 'vizyon',
+      label: 'Vizyon',
+      url: '/kurumsal/#vizyon',
+      description: 'Doğanın gücüyle yenilenebilir yarınlar',
+      isExternal: false,
     },
     {
       id: 'yonetim',
       label: 'Yönetim',
-      url: 'https://bestbrandsenerji.com/yonetim/',
+      url: '/kurumsal/#yonetim',
       description: 'Deneyimli ve yetkin kurumsal yönetim kadromuz',
-      isExternal: true,
+      isExternal: false,
     },
     {
       id: 'degerlerimiz',
       label: 'Değerlerimiz',
-      url: 'https://bestbrandsenerji.com/degerlerimiz/',
+      url: '/kurumsal/#degerlerimiz',
       description: 'Şeffaflık, çevreye saygı ve kurumsal ilkelerimiz',
-      isExternal: true,
+      isExternal: false,
     },
     {
       id: 'surdurulebilirlik',
       label: 'Sürdürülebilirlik',
-      url: 'https://bestbrandsenerji.com/surdurulebilirlik/',
+      url: '/kurumsal/#surdurulebilirlik',
       description: 'Geleceğe saygılı ve çevreye duyarlı temiz enerji üretimi',
-      isExternal: true,
-    },
-    {
-      id: 'kariyer',
-      label: 'Kariyer',
-      url: 'https://bestbrandsenerji.com/kariyer/',
-      description: 'Ekibimize katılın ve temiz enerjinin geleceğini şekillendirin',
-      isExternal: true,
+      isExternal: false,
     },
   ],
   featureCard: {
@@ -92,7 +93,7 @@ export const corporateData: CorporatePanelData = {
     description: 'Yenilikçi teknolojiler ve sürdürülebilir yatırımlarla Türkiye’nin enerji dönüşümüne değer katıyoruz.',
     imageSrc: '/assets/corporate-overview.jpg',
     imageAlt: 'Best Brands Enerji Tesisleri Genel Bakış',
-    url: 'https://bestbrandsenerji.com/hakkimizda/',
+    url: '/kurumsal/#vizyon',
   },
 };
 
@@ -105,128 +106,52 @@ export const investmentsData: InvestmentsPanelData = {
       description: 'Yenilenebilir enerji üretimine yönelik güneş enerjisi santrali yatırımları.',
       imageSrc: '/assets/investments-solar-erzurum.jpg',
       imageAlt: 'Best Brands Enerji Güneş Enerjisi Santrali Sahası',
-      url: 'https://bestbrandsenerji.com/yatirimlarimiz/',
-      isExternal: true,
+      url: '/yatirimlarimiz/gunes-enerjisi-santralleri/',
+      isExternal: false,
     },
     {
       id: 'arac-muayene',
       title: 'Araç Muayene İstasyonları',
       subtitle: 'Muayene İstasyonu Yatırımları',
-      description: 'Beste & Esbi araç muayene istasyonu yatırımlarımızı keşfedin.',
+      description: 'Beste & Esbi araç muayene istasyonu yatırımları.',
       imageSrc: '/assets/investments-vehicle-inspection.webp',
-      imageAlt: 'Beste & Esbi Araç Muayene İstasyonları Görseli',
-      url: 'https://bestbrandsenerji.com/yatirimlarimiz/',
-      isExternal: true,
+      imageAlt: 'Beste & Esbi araç muayene istasyonu görseli',
+      url: '/yatirimlarimiz/arac-muayene-istasyonlari/',
+      isExternal: false,
     },
   ],
   allInvestmentsLink: {
     id: 'tum-yatirimlarimiz',
     label: 'Tüm Yatırımlarımız',
-    url: 'https://bestbrandsenerji.com/yatirimlarimiz/',
-    description: 'Yatırım portföyünü resmi sitede görüntüleyin',
-    isExternal: true,
+    url: '/yatirimlarimiz/',
+    description: 'Yatırım portföyünü bu sayfada görüntüleyin',
+    isExternal: false,
   },
 };
 
 export const investorRelationsData: InvestorRelationsPanelData = {
   columns: [
-    {
-      id: 'bildirimler',
-      title: 'Bildirimler',
-      links: [
-        {
-          id: 'kap-bildirimleri',
-          label: 'KAP Bildirimleri',
-          url: 'https://bestbrandsenerji.com/kap-bildirimleri/',
-          isExternal: true,
-        },
-        {
-          id: 'bildirimler-ve-duyurular',
-          label: 'Bildirimler ve Duyurular',
-          url: 'https://bestbrandsenerji.com/bildirimler-ve-duyurular/',
-          isExternal: true,
-        },
-      ],
-    },
-    {
-      id: 'raporlar-ve-veriler',
-      title: 'Raporlar ve Veriler',
-      links: [
-        {
-          id: 'finansal-operasyonel',
-          label: 'Finansal ve Operasyonel Veriler',
-          url: 'https://bestbrandsenerji.com/finansal-ve-operasyonel-veriler/',
-          isExternal: true,
-        },
-        {
-          id: 'finansal-faaliyet-raporlari',
-          label: 'Finansal Raporlar ve Faaliyet Raporları',
-          url: 'https://bestbrandsenerji.com/mali-tablolar-faaliyet-raporlari/',
-          isExternal: true,
-        },
-        {
-          id: 'kurumsal-sunum',
-          label: 'Kurumsal Sunum',
-          url: 'https://bestbrandsenerji.com/kurumsal-sunum/',
-          isExternal: true,
-        },
-        {
-          id: 'hisse-bilgileri',
-          label: 'Hisse Bilgileri',
-          isDisabled: true,
-          badge: 'Hazırlanıyor',
-          description: 'Hisse ve piyasa verileri entegrasyonu devam etmektedir',
-        },
-        {
-          id: 'halka-arz',
-          label: 'Halka Arz ve Yatırım Süreci',
-          url: 'https://bestbrandsenerji.com/halka-arz-ve-yatirim-sureci/',
-          isExternal: true,
-        },
-      ],
-    },
-    {
-      id: 'kurumsal-yonetim',
-      title: 'Kurumsal Yönetim',
-      links: [
-        {
-          id: 'genel-kurul',
-          label: 'Genel Kurul',
-          url: 'https://bestbrandsenerji.com/genel-kurul-bilgilendirme/',
-          isExternal: true,
-        },
-        {
-          id: 'sirket-yapisi',
-          label: 'Şirket Yapısı ve Temel Belgeler',
-          url: 'https://bestbrandsenerji.com/sirket-yapisi-ve-temel-belgeler/',
-          isExternal: true,
-        },
-        {
-          id: 'komiteler',
-          label: 'Komiteler',
-          url: 'https://bestbrandsenerji.com/kurumsal-yonetim/',
-          isExternal: true,
-        },
-        {
-          id: 'politika-ilkeler',
-          label: 'Politika ve İlkeler',
-          url: 'https://bestbrandsenerji.com/politika-ve-ilkeler/',
-          isExternal: true,
-        },
-        {
-          id: 'denetim-hukuki',
-          label: 'Denetim ve Hukuki Belgeler',
-          url: 'https://bestbrandsenerji.com/denetim-ve-hukuki-belgeler/',
-          isExternal: true,
-        },
-        {
-          id: 'bilgi-toplumu',
-          label: 'Bilgi Toplumu Hizmetleri',
-          url: 'https://bestbrandsenerji.com/bilgi-toplumu-hizmetleri/',
-          isExternal: true,
-        },
-      ],
-    },
+    { id: 'bildirimler', title: 'Bildirimler', links: [
+      { id: 'kap-bildirimleri', label: 'KAP Bildirimleri', url: '/kap-bildirimleri/' },
+      { id: 'bildirimler-ve-duyurular', label: 'Bildirimler ve Duyurular', url: '/bildirimler-ve-duyurular/' },
+    ] },
+    { id: 'raporlar-ve-veriler', title: 'Raporlar ve Veriler', links: [
+      { id: 'finansal-ve-operasyonel-veriler', label: 'Finansal ve Operasyonel Veriler', url: '/finansal-ve-operasyonel-veriler/' },
+      { id: 'mali-tablolar-faaliyet-raporlari', label: 'Mali Tablolar ve Faaliyet Raporları', url: '/yatirimci-iliskileri/' },
+      { id: 'halka-arz-ve-yatirim-sureci', label: 'Halka Arz ve Yatırım Süreci', url: '/halka-arz-ve-yatirim-sureci/' },
+      { id: 'kurumsal-sunum', label: 'Kurumsal Sunum', url: '/kurumsal-sunum/' },
+      { id: 'bilgi-toplumu-hizmetleri', label: 'Bilgi Toplumu Hizmetleri', url: '/bilgi-toplumu-hizmetleri/' },
+    ] },
+    { id: 'kurumsal-yonetim', title: 'Kurumsal Yönetim', links: [
+      { id: 'genel-kurul-bilgilendirme', label: 'Genel Kurul Bilgilendirme', url: '/genel-kurul-bilgilendirme/' },
+      { id: 'kar-dagitim-politikasi', label: 'Kâr Dağıtım Politikası', url: '/kar-dagitim-politikasi/' },
+      { id: 'kurumsal-yonetim-komitesi', label: 'Kurumsal Yönetim Komitesi Çalışma Esasları', url: '/kurumsal-yonetim-komitesi/' },
+      { id: 'denetim-komitesi', label: 'Denetim Komitesi Çalışma Esasları', url: '/denetim-komitesi/' },
+      { id: 'risk-komitesi', label: 'Riskin Erken Saptanması Komitesi Çalışma Esasları', url: '/risk-komitesi/' },
+      { id: 'sirket-yapisi-ve-temel-belgeler', label: 'Şirket Yapısı ve Temel Belgeler', url: '/sirket-yapisi-ve-temel-belgeler/' },
+      { id: 'denetim-ve-hukuki-belgeler', label: 'Denetim ve Hukuki Belgeler', url: '/denetim-ve-hukuki-belgeler/' },
+      { id: 'politika-ve-ilkeler', label: 'Politika ve İlkeler', url: '/politika-ve-ilkeler/' },
+    ] },
   ],
   footerContact: {
     phone: siteConfig.contact.phone,
@@ -235,3 +160,76 @@ export const investorRelationsData: InvestorRelationsPanelData = {
     instagramUrl: siteConfig.contact.instagram,
   },
 };
+
+export type NavSectionId =
+  | 'kurumsal'
+  | 'yatirimlarimiz'
+  | 'yatirimci-iliskileri'
+  | 'kurumsal-yonetim'
+  | 'basin-odasi'
+  | 'iletisim';
+
+const normalizeRoutePath = (url: string): string => {
+  const clean = url.split('#')[0].split('?')[0].replace(/\/+$/, '');
+  return clean || '/';
+};
+
+const corporateGovernancePaths = new Set<string>([
+  '/kurumsal-yonetim',
+  ...(investorRelationsData.columns
+    .find((col) => col.id === 'kurumsal-yonetim')
+    ?.links.map((link) => (link.url ? normalizeRoutePath(link.url) : ''))
+    .filter(Boolean) ?? []),
+]);
+
+const investorRelationsPaths = new Set<string>([
+  '/yatirimci-iliskileri',
+  '/mali-tablolar-faaliyet-raporlari',
+  '/30-09-2025-ve-31-13-2024-31-12-2023-31-12-2022-hesap-donemlerine-iliskin-finansal-tablolar-ve-ozel-bagimsiz-denetci-raporu',
+  '/net-kurumsal-gayrimenkul-degerleme-ve-danismanlik-a-s-tarafindan-hazirlanan-degerleme-raporlari',
+  ...investorRelationsData.columns
+    .filter((col) => col.id !== 'kurumsal-yonetim')
+    .flatMap((col) =>
+      col.links
+        .map((link) => (link.url ? normalizeRoutePath(link.url) : ''))
+        .filter(Boolean),
+    ),
+]);
+
+const safeDecodeSegment = (segment: string): string => {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+};
+
+/** Mevcut sayfa yolunu ilgili üst menü ve footer bölüm kimliğiyle eşleştirir. */
+export function getActiveNavSection(pathname: string): NavSectionId | null {
+  const path = normalizeRoutePath(pathname);
+  const segments = path === '/' ? [] : path.slice(1).split('/');
+
+  if (segments.length === 1 && segments[0] === 'kurumsal') return 'kurumsal';
+  if (
+    segments[0] === 'yatirimlarimiz' &&
+    (segments.length === 1 ||
+      (segments.length === 2 &&
+        (segments[1] === 'gunes-enerjisi-santralleri' ||
+          segments[1] === 'arac-muayene-istasyonlari' ||
+          Boolean(findSolarPlantBySlug(segments[1])))))
+  ) {
+    return 'yatirimlarimiz';
+  }
+  if (
+    segments[0] === 'basin-odasi' &&
+    (segments.length === 1 ||
+      (segments.length === 2 && Boolean(getPressNewsBySlug(safeDecodeSegment(segments[1])))))
+  ) {
+    return 'basin-odasi';
+  }
+  if (segments.length === 1 && segments[0] === 'iletisim') return 'iletisim';
+  if (segments.length === 1 && corporateGovernancePaths.has(path)) return 'kurumsal-yonetim';
+  if (segments.length === 1 && investorRelationsPaths.has(path)) return 'yatirimci-iliskileri';
+
+  return null;
+}

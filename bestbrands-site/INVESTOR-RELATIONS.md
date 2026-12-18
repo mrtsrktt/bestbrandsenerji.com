@@ -47,3 +47,35 @@ Resmî kaynaklar:
 - https://kap.org.tr/tr/Bildirim/1689906 — 2026 / 9 aylık finansal rapor
 - https://kap.org.tr/tr/Bildirim/1689910 — aynı dönemin faaliyet raporu
 - https://kap.org.tr/tr/Bildirim/1683800 — sabit genel kurul duyurusu
+
+## Site tamamlandığında müşteriden istenecek belgeler
+
+- [ ] Kurumsal Sunum PDF’si (`/kurumsal-sunum/`)
+- [ ] Riskin Erken Saptanması Komitesi Çalışma Esasları PDF’si (`/risk-komitesi/`)
+
+Dosyalar geldiğinde içeriklerini doğrula, yerel arşive ekle ve ilgili sayfalardan indirilebildiklerini kontrol et.
+- [ ] Bağımsız denetim kuruluşunun KGK sicil numarasını müşteriden teyit et.
+
+## Yayın öncesi hatırlatma
+
+Site çalışmaları bitmeye yaklaşınca, son kontrolde ve deploy öncesinde Murat’a aşağıdaki konuları hatırlat. Şimdilik metinleri değiştirme.
+
+- [ ] Gizlilik ve Güvenlik — Şirket adı, alan adı, tarih ve köşeli parantez içindeki taslak ifadeleri müşteriyle doğrula.
+- [ ] Çerez Politikası — Tabloları sitede fiilen kullanılan çerezlerle karşılaştır. Şablon notunu ve nihai metni müşteriyle netleştir.
+- [ ] KVKK Aydınlatma Metni — Başvurular için açık adresi ve e-posta adresini müşteriden teyit et.
+
+## Son aşama — İletişim formu
+
+- [ ] Yayın öncesinde Murat’a hatırlat. Gerçek e-posta gönderimini müşterinin Web3Forms hesabıyla kur. Mevcut Netlify Forms bağlantısını bu aşamada değiştir, iki servise birden gönderimi önle.
+- [ ] Alıcı adresini müşteriyle teyit et. İzinli test gönderimiyle mesajın gelen kutusuna ulaştığını doğrula. Hata durumunda başarı mesajı gösterilmediğini kontrol et.
+
+## GES – Müşteri teknik teyidi beklenen bilgiler
+
+Aşağıdaki başlıklarda resmî raporlar ile eski şirket portföyü arasında kapsam veya değer farkları bulunduğu için mevcut bilgiler keyfî olarak değiştirilmeden korunmuştur; müşteri teknik teyidi sonrasında netleştirilmelidir:
+
+- [ ] **Arazi alanlarındaki parsel kapsamı farklılıkları:** Pazaryeri (`175` vs. Değerleme `164,64` / İzahname `165,64 dönüm`), Yahyalı (`160` vs. Değerleme `189` / İzahname `212,67 dönüm`), Yalvaç (`90` vs. Değerleme `93,05` / İzahname `103,21 dönüm`) ve Tercan (`60` vs. Değerleme 4 parsel `49,08` / İzahname 8 parsel `60,04 dönüm`).
+- [ ] **Çelişkili kurulu güç değerleri (DC / AC):** Toplam portföy ve Tercan için Faaliyet Raporu (`50,35 MWp` / Tercan `3,83 MWp`), SPK İzahname (`50,42 MWp / 44,98 MWe`) ve 7 Değerleme Raporu toplamı (`50,58 MWp / 45,00 MWe` / Tercan `4,05 MWp / 3,57 MWe`) arasındaki farklar ile `MWe` bilgisinin gösterimi.
+- [ ] **Erzurum ve Erzincan tesislerinin ayrı üretimleri:** Faaliyet raporlarında yalnızca birleşik `ERZ GES` grubu (`2025: 28,86 milyon kWh`) raporlandığından Erzurum (Ocak, Sırlı, Demirkıran) ve Erzincan (Tercan) sahalarının ayrı yıllık gerçekleşen üretimleri.
+- [ ] **Çelişkili panel ve inverter sayıları:** Erzurum GES (`49.588` panel / `240` inverter vs. Değerleme 172+173 toplamı `53.812` panel / `265` inverter) ve Tercan GES (`18.370` panel / `92` inverter vs. Değerleme 171 `15.004` panel / `72` inverter).
+- [ ] **Doğrulanamayan teknik ekipman bilgileri:** Panel sehpası sayıları (`269`, `1.056`, `814`, `263`, `1.132`, `106`), inşaat başlangıç yılları (`2015`, `2017`, `2018`), Pazaryeri ve Yalvaç’taki "motorlu güneş takip sistemi" ifadeleri ile panel/inverter marka adları (`Trina`, `GTC`, `KACO BLUEPLANET`).
+- [ ] **Günlük ve aylık üretim kapasitesi bilgileri:** Pazaryeri, Yahyalı, Yalvaç, Erzurum ve Tatvan detay sayfalarındaki günlük/aylık kWh kapasite değerlerinin teknik teyidi.

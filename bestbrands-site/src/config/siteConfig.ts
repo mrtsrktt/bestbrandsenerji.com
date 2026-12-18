@@ -7,20 +7,36 @@ export const siteConfig = {
   companyName: 'Best Brands Enerji',
   companyLegalName: 'Best Brands Grup Enerji Yatırım A.Ş.',
   logo: {
-    src: '/assets/bestbrands-white.png',
-    alt: 'Best Brands Enerji Logosu',
-    width: 164,
+    // Koyu zeminler için beyaz vektörel logo (varsayılan)
+    white: '/assets/brand/bestbrands-logo-white.svg',
+    whitePng: '/assets/brand/bestbrands-logo-white.png',
+    // Açık zeminler için orijinal renkli degrade vektörel logo
+    colored: '/assets/brand/bestbrands-logo-colored.svg',
+    coloredPng: '/assets/brand/bestbrands-logo-colored.png',
+    // İleride kullanım için sloganlı ("Yarının Enerjisi") sürümler
+    whiteWithSlogan: '/assets/brand/bestbrands-logo-white-slogan.svg',
+    coloredWithSlogan: '/assets/brand/bestbrands-logo-colored-slogan.svg',
+    // Yalnızca B amblemi
+    emblemColored: '/assets/brand/bestbrands-emblem-colored.svg',
+    emblemWhite: '/assets/brand/bestbrands-emblem-white.svg',
+    // Browser favicon
+    favicon: '/favicon.svg',
+    faviconIco: '/favicon.ico',
+    // Geriye dönük uyumluluk için varsayılan src ve boyutlar
+    src: '/assets/brand/bestbrands-logo-white.svg',
+    alt: 'Best Brands Energy Group',
+    width: 204,
     height: 82,
   },
   hero: {
-    videoSrc: '/assets/bestbrands-hero-v4.mp4',
-    posterSrc: '/assets/bestbrands-hero-v4-poster.jpg',
+    videoSrc: '/assets/bestbrands-hero-v6.mp4',
+    posterSrc: '/assets/bestbrands-hero-v6-poster.webp',
     accessibleTitle: 'Best Brands Enerji - Yenilenebilir Enerji ve Geleceğin Altyapı Yatırımları',
     playbackSettings: {
       muted: true,
       playsInline: true,
       autoPlay: true,
-      loop: false, // Tek sefer oynatım şartnamesi
+      loop: true,
     },
   },
   contact: {

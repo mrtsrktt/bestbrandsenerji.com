@@ -42,6 +42,12 @@ export const Preloader: React.FC<PreloaderProps> = ({ onReveal, onComplete }) =>
           document.body.classList.remove('scroll-locked');
           setIsVisible(false);
           onComplete?.();
+          if (window.location.hash) {
+            const targetId = decodeURIComponent(window.location.hash.slice(1));
+            requestAnimationFrame(() => {
+              document.getElementById(targetId)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+            });
+          }
         },
       });
 
@@ -143,7 +149,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onReveal, onComplete }) =>
             {/* Satır 1: BEST */}
             <image
               ref={typoBestRef}
-              href="/assets/logo-best.png"
+              href="/assets/brand/loader-best.svg"
               width="600"
               height="299"
               preserveAspectRatio="xMidYMid meet"
@@ -151,15 +157,15 @@ export const Preloader: React.FC<PreloaderProps> = ({ onReveal, onComplete }) =>
             {/* Satır 2: BRANDS */}
             <image
               ref={typoBrandsRef}
-              href="/assets/logo-brands.png"
+              href="/assets/brand/loader-brands.svg"
               width="600"
               height="299"
               preserveAspectRatio="xMidYMid meet"
             />
-            {/* Satır 3: GRUP ENERJİ YATIRIMLARI */}
+            {/* Satır 3: ENERGY GROUP */}
             <image
               ref={typoSubRef}
-              href="/assets/logo-sub.png"
+              href="/assets/brand/loader-energy-group.svg"
               width="600"
               height="299"
               preserveAspectRatio="xMidYMid meet"
@@ -169,7 +175,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onReveal, onComplete }) =>
           {/* Enerji Amblemi Grubu (Maske Dışında, Merkeze Akacak Öğeler) */}
           <g ref={emblemRef}>
             <image
-              href="/assets/logo-emblem.png"
+              href="/assets/brand/loader-emblem.svg"
               width="600"
               height="299"
               preserveAspectRatio="xMidYMid meet"

@@ -36,3 +36,26 @@ secrets*.json
 /screenshots/
 /coverage/
 /vite.hermes.config.js
+
+# Archived media
+/_arsiv/
+/_arsiv/**
+
+# Local working, review and source asset directories
+*.err
+/404-22/
+/antigravity-hero-transition-inputs/
+/antigravity-hero-transition-output/
+/basin-odasi-13/
+/belge-kapaklari-09/
+/bilgi-toplumu-21/
+/ges-rapor-kontrol-11/
+/hero-onizleme-17/
+/hero-v5-inceleme/
+/hero-v6-konsept/
+/iletisim-14/
+/kurumsal-onizleme-23/
+/EKSIK-ISLER.md
+/hero-raporlar-onayli.png
+/rapor-kartlari-referans.png
+/public/

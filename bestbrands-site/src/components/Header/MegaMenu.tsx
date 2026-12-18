@@ -5,6 +5,7 @@ import { SplitText } from 'gsap/SplitText';
 import styles from './MegaMenu.module.css';
 import type { MenuPanelId } from '../../types/navigation';
 import { corporateData, investmentsData, investorRelationsData } from '../../data/navigationData';
+import { siteConfig } from '../../config/siteConfig';
 import { lockScroll, unlockScroll } from '../../utils/scrollLock';
 
 // GSAP CustomEase Kaydı - Stellar Management 1:1 Luxury Easing (0.28, 0.11, 0.32, 1)
@@ -44,6 +45,7 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
   const kurumsalRef = useRef<HTMLDivElement>(null);
   const yatirimlarimizRef = useRef<HTMLDivElement>(null);
   const yatirimciRef = useRef<HTMLDivElement>(null);
+  const governanceRef = useRef<HTMLDivElement>(null);
 
   // Durum ve Zaman Çizelgesi Referansları
   const [isOpenState, setIsOpenState] = useState(false);
@@ -55,6 +57,14 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
   const subMenusRef = useRef<Record<MenuPanelId, SubMenuConfig> | null>(null);
   const splitTextInstancesRef = useRef<SplitText[]>([]);
   const resizeTimerRef = useRef<number | null>(null);
+  const closeDelayTimerRef = useRef<number | null>(null);
+
+  const cancelCloseDelay = useCallback(() => {
+    if (closeDelayTimerRef.current !== null) {
+      window.clearTimeout(closeDelayTimerRef.current);
+      closeDelayTimerRef.current = null;
+    }
+  }, []);
 
   // Kapsayıcı Yükseklik Güncellemesi (Stellar A(N) fonksiyonu 1:1)
   const updateContainerHeight = useCallback((targetEl: HTMLElement | null, animate = true) => {
@@ -71,7 +81,7 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
     if (animate) {
       gsap.to(container, {
         height: targetH,
-        duration: 0.8,
+        duration: 0.36,
         ease: 'myEase',
         overwrite: 'auto',
       });
@@ -101,14 +111,14 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
       autoAlpha: 0,
     }, {
       autoAlpha: 1,
-      duration: 1.2,
+      duration: 0.38,
       ease: 'linear',
     })
     .fromTo(surfaceRef.current, {
       yPercent: -100,
     }, {
       yPercent: 0,
-      duration: 1.2,
+      duration: 0.4,
       ease: 'myEase',
     }, '<')
     .fromTo(socialsRef.current, {
@@ -117,18 +127,18 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
     }, {
       autoAlpha: 1,
       filter: 'blur(0px)',
-      duration: 0.6,
+      duration: 0.3,
       ease: 'myEase',
-    }, '<70%')
+    }, '<55%')
     .fromTo(contactRef.current, {
       autoAlpha: 0,
-      x: 30,
+      x: 20,
     }, {
       autoAlpha: 1,
       x: 0,
-      duration: 0.8,
+      duration: 0.35,
       ease: 'myEase',
-    }, '<40%');
+    }, '<35%');
 
     // Başlangıçta progress 0'a çekilir
     b.reverse();
@@ -151,7 +161,7 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
             return N.set(kurumsalRef.current, { autoAlpha: 1 })
                     .fromTo(st.lines,
                       { yPercent: 120, autoAlpha: 0 },
-                      { duration: 0.8, yPercent: 0, autoAlpha: 1, ease: 'myEase', stagger: 0.1 }
+                      { duration: 0.36, yPercent: 0, autoAlpha: 1, ease: 'myEase', stagger: 0.03 }
                     );
           }
           if (kurumsalRef.current) {
@@ -172,7 +182,7 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
             return N.set(yatirimlarimizRef.current, { autoAlpha: 1 })
                     .fromTo(cards,
                       { x: CARD_ENTRY_PHYSICAL_PX, autoAlpha: 0 },
-                      { x: 0, autoAlpha: 1, ease: 'myEase', duration: 0.8, stagger: 0.05 }
+                      { x: 0, autoAlpha: 1, ease: 'myEase', duration: 0.38, stagger: 0.03 }
                     );
           }
           if (yatirimlarimizRef.current) {
@@ -182,7 +192,7 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
         },
         exit: () => gsap.to(yatirimlarimizRef.current, {
           autoAlpha: 0,
-          duration: 0.6,
+          duration: 0.28,
           ease: 'power2.out',
         }),
       },
@@ -200,7 +210,7 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
             return N.set(yatirimciRef.current, { autoAlpha: 1 })
                     .fromTo(st.lines,
                       { yPercent: 120, autoAlpha: 0 },
-                      { duration: 0.8, yPercent: 0, autoAlpha: 1, ease: 'myEase', stagger: 0.06 }
+                      { duration: 0.36, yPercent: 0, autoAlpha: 1, ease: 'myEase', stagger: 0.025 }
                     );
           }
           if (yatirimciRef.current) {
@@ -208,6 +218,11 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
           }
           return N;
         },
+      },
+      'kurumsal-yonetim': {
+        menuRef: governanceRef,
+        tl: null,
+        init: () => gsap.timeline({ paused: true }).set(governanceRef.current, { autoAlpha: 1 }),
       },
     };
 
@@ -326,13 +341,13 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
       // 3. Scroll'u kilitle (header ve sayfa sıçraması 0px)
       lockScroll();
 
-      // 4. Alt menü timeline'ını oluştur ve 0.3s gecikmeyle başlat (SplitText satır maskeleri)
+      // 4. Alt menü timeline'ını oluştur ve kısa gecikmeyle başlat (SplitText satır maskeleri)
       if (!R.tl) {
         R.tl = R.init();
       }
       currentSubMenuRef.current = panelId;
       activeSubTlRef.current = R.tl;
-      R.tl.timeScale(1).play(0).delay(0.3);
+      R.tl.timeScale(1).play(0).delay(0.08);
       return;
     }
 
@@ -393,8 +408,8 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
       k.timeScale(2).reverse();
     }
 
-    // 2. Ana panel timeline'ını double-speed reverse et (1.2s / 2 = 0.6s)
-    b.timeScale(2).reverse();
+    // 2. Ana panel timeline'ını kontrollü hızla geri sar
+    b.timeScale(1.4).reverse();
 
     // 3. Kapanış tamamlandığında DOM temizliği
     b.eventCallback('onReverseComplete', () => {
@@ -424,23 +439,32 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
   // PROPS TEPKİSİ: activePanel değişiminde open/switch/close
   // -------------------------------------------------------------
   useEffect(() => {
+    cancelCloseDelay();
     if (activePanel) {
       openSubMenu(activePanel);
     } else if (isOpenRef.current || isClosingRef.current) {
       closeMenu();
     }
-  }, [activePanel, openSubMenu, closeMenu]);
+    return cancelCloseDelay;
+  }, [activePanel, openSubMenu, closeMenu, cancelCloseDelay]);
 
   // -------------------------------------------------------------
   // BACKDROP VE ETKİLEŞİM HANDLER'LARI
   // -------------------------------------------------------------
   const handleBackdropEnter = () => {
     if (isOpenRef.current || isClosingRef.current || isOpenState) {
-      onClose();
+      cancelCloseDelay();
+      closeDelayTimerRef.current = window.setTimeout(() => {
+        closeDelayTimerRef.current = null;
+        if (isOpenRef.current || isOpenState) {
+          onClose();
+        }
+      }, 180);
     }
   };
 
   const handleBackdropClick = () => {
+    cancelCloseDelay();
     if (isOpenRef.current || isClosingRef.current || isOpenState) {
       onClose();
     }
@@ -485,8 +509,8 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
               <a
                 key={card.id}
                 href={card.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                target={card.isExternal ? "_blank" : undefined}
+                rel={card.isExternal ? "noopener noreferrer" : undefined}
                 className={styles.investmentVisualCard}
                 onClick={isInteractive ? onClose : (e) => e.preventDefault()}
                 tabIndex={isInteractive ? 0 : -1}
@@ -518,8 +542,8 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
           <div className={styles.allInvestmentsRow}>
             <a
               href={investmentsData.allInvestmentsLink.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={investmentsData.allInvestmentsLink.isExternal ? "_blank" : undefined}
+              rel={investmentsData.allInvestmentsLink.isExternal ? "noopener noreferrer" : undefined}
               className={styles.allInvestmentsLink}
               onClick={isInteractive ? onClose : (e) => e.preventDefault()}
               tabIndex={isInteractive ? 0 : -1}
@@ -533,11 +557,11 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
       );
     }
 
-    if (panelId === 'yatirimci-iliskileri') {
+    if (panelId === 'yatirimci-iliskileri' || panelId === 'kurumsal-yonetim') {
       return (
         <div>
           <div className={styles.investorColumnsGrid}>
-            {investorRelationsData.columns.map((column) => (
+            {investorRelationsData.columns.filter((column) => (column.id === 'kurumsal-yonetim') === (panelId === 'kurumsal-yonetim')).map((column) => (
               <div key={column.id} className={styles.investorColumn}>
                 <h4 className={styles.investorColHeader}>{column.title}</h4>
                 <div className={styles.investorLinkList}>
@@ -560,8 +584,8 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
                       <a
                         key={link.id}
                         href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        target={link.isExternal ? '_blank' : undefined}
+                        rel={link.isExternal ? 'noopener noreferrer' : undefined}
                         className={styles.investorLinkItem}
                         onClick={isInteractive ? onClose : (e) => e.preventDefault()}
                         tabIndex={isInteractive ? 0 : -1}
@@ -594,7 +618,7 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
         ref={modalBgRef}
         className={styles.modalBg}
         onMouseEnter={handleBackdropEnter}
-        onMouseOver={handleBackdropEnter}
+        onMouseLeave={cancelCloseDelay}
         onClick={handleBackdropClick}
         aria-hidden="true"
       />
@@ -611,7 +635,7 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
         {/* Kırpma Maskesi: Header arkasındaki taşmaları yukarıdan sınırlar */}
         <div className={styles.menuMask}>
           {/* Kesintisiz Tek Zemin Yüzeyi (#111814): Header arkasından yukarıdan aşağı kayan koyu zemin */}
-          <div ref={surfaceRef} className={styles.menuWrapper}>
+          <div ref={surfaceRef} className={styles.menuWrapper} onMouseEnter={cancelCloseDelay}>
             {/* Header Arkası Zemin Boşluğu: Header navigation öğelerinin arkasını kaplar */}
             <div
               ref={headerBgRef}
@@ -658,6 +682,17 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
                     {renderPanelMarkup('yatirimci-iliskileri', activePanel === 'yatirimci-iliskileri')}
                   </div>
                 </div>
+                <div
+                  ref={governanceRef}
+                  id="megamenu-panel-kurumsal-yonetim"
+                  className={styles.panelShell}
+                  aria-hidden={activePanel !== 'kurumsal-yonetim'}
+                  inert={activePanel !== 'kurumsal-yonetim' ? true : undefined}
+                >
+                  <div className={styles.innerWrap}>
+                    {renderPanelMarkup('kurumsal-yonetim', activePanel === 'kurumsal-yonetim')}
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -666,7 +701,27 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
               <div className={styles.menuBottomInner}>
                 <div ref={socialsRef} className={styles.socials}>
                   <a
-                    href="https://www.instagram.com/bestbrandsenerji"
+                    href={siteConfig.contact.linkedin}
+                    className={styles.socialItem}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn'de Best Brands Enerji"
+                    tabIndex={isInteractive ? 0 : -1}
+                    aria-hidden={!isInteractive}
+                  >
+                    <svg
+                      preserveAspectRatio="none"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      className={styles.socialSvg}
+                      aria-hidden="true"
+                    >
+                      <path d="M17.417 17.4171H14.3053V12.5446C14.3053 11.3829 14.282 9.88791 12.6853 9.88791C11.0645 9.88791 10.817 11.1521 10.817 12.4587V17.4171H7.70784V7.3979H10.6945V8.76374H10.7345C11.0338 8.25273 11.466 7.8324 11.9852 7.54743C12.5043 7.26247 13.091 7.12354 13.6828 7.14541C16.8328 7.14541 17.4153 9.21874 17.4153 11.9171V17.4171H17.417ZM4.19701 6.02707C3.83977 6.02757 3.49042 5.9221 3.19315 5.72401C2.89587 5.52592 2.66402 5.24411 2.52693 4.91423C2.38984 4.58435 2.35368 4.22122 2.42301 3.87078C2.49233 3.52034 2.66404 3.19834 2.91641 2.9455C3.16878 2.69267 3.49046 2.52037 3.84077 2.45039C4.19108 2.38041 4.55428 2.41591 4.88441 2.55239C5.21455 2.68887 5.49678 2.92019 5.69542 3.21711C5.89406 3.51402 6.00017 3.86317 6.00034 4.2204C6.00067 4.45747 5.95427 4.69228 5.8638 4.9114C5.77333 5.13053 5.64057 5.32968 5.47309 5.49747C5.30561 5.66525 5.10671 5.79839 4.88775 5.88926C4.66879 5.98013 4.43407 6.02696 4.19701 6.02707ZM5.75534 17.4171H2.63784V7.3979H5.75534V17.4171Z" fill="currentColor"></path>
+                    </svg>
+                  </a>
+                  <a
+                    href={siteConfig.contact.instagram}
                     className={styles.socialItem}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -687,73 +742,11 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({
                       <path d="M14.457 4.55078C14.2593 4.55078 14.0659 4.60943 13.9015 4.71931C13.737 4.82919 13.6088 4.98537 13.5332 5.1681C13.4575 5.35082 13.4377 5.55189 13.4762 5.74587C13.5148 5.93985 13.6101 6.11804 13.7499 6.25789C13.8898 6.39774 14.068 6.49298 14.2619 6.53157C14.4559 6.57015 14.657 6.55035 14.8397 6.47466C15.0224 6.39897 15.1786 6.2708 15.2885 6.10635C15.3984 5.9419 15.457 5.74856 15.457 5.55078C15.457 5.28556 15.3517 5.03121 15.1641 4.84367C14.9766 4.65614 14.7222 4.55078 14.457 4.55078Z" fill="currentColor"></path>
                     </svg>
                   </a>
-                  <a
-                    href="https://www.linkedin.com/company/best-brands-enerji"
-                    className={styles.socialItem}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn'de Best Brands Enerji"
-                    tabIndex={isInteractive ? 0 : -1}
-                    aria-hidden={!isInteractive}
-                  >
-                    <svg
-                      preserveAspectRatio="none"
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                      className={styles.socialSvg}
-                      aria-hidden="true"
-                    >
-                      <path d="M17.417 17.4171H14.3053V12.5446C14.3053 11.3829 14.282 9.88791 12.6853 9.88791C11.0645 9.88791 10.817 11.1521 10.817 12.4587V17.4171H7.70784V7.3979H10.6945V8.76374H10.7345C11.0338 8.25273 11.466 7.8324 11.9852 7.54743C12.5043 7.26247 13.091 7.12354 13.6828 7.14541C16.8328 7.14541 17.4153 9.21874 17.4153 11.9171V17.4171H17.417ZM4.19701 6.02707C3.83977 6.02757 3.49042 5.9221 3.19315 5.72401C2.89587 5.52592 2.66402 5.24411 2.52693 4.91423C2.38984 4.58435 2.35368 4.22122 2.42301 3.87078C2.49233 3.52034 2.66404 3.19834 2.91641 2.9455C3.16878 2.69267 3.49046 2.52037 3.84077 2.45039C4.19108 2.38041 4.55428 2.41591 4.88441 2.55239C5.21455 2.68887 5.49678 2.92019 5.69542 3.21711C5.89406 3.51402 6.00017 3.86317 6.00034 4.2204C6.00067 4.45747 5.95427 4.69228 5.8638 4.9114C5.77333 5.13053 5.64057 5.32968 5.47309 5.49747C5.30561 5.66525 5.10671 5.79839 4.88775 5.88926C4.66879 5.98013 4.43407 6.02696 4.19701 6.02707ZM5.75534 17.4171H2.63784V7.3979H5.75534V17.4171Z" fill="currentColor"></path>
-                    </svg>
-                  </a>
-                  <a
-                    href="https://www.facebook.com/bestbrandsenerji"
-                    className={styles.socialItem}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Facebook'ta Best Brands Enerji"
-                    tabIndex={isInteractive ? 0 : -1}
-                    aria-hidden={!isInteractive}
-                  >
-                    <svg
-                      preserveAspectRatio="none"
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                      className={styles.socialSvg}
-                      aria-hidden="true"
-                    >
-                      <path d="M8.19721 18.3333V11H5.56055V7.99996H8.19721V5.70746C8.19721 3.10496 9.74805 1.66663 12.1205 1.66663C12.8994 1.67742 13.6765 1.7451 14.4455 1.86913V4.42579H13.1364C12.9132 4.39585 12.6861 4.41656 12.4719 4.48639C12.2578 4.55621 12.0621 4.67336 11.8995 4.82914C11.7368 4.98492 11.6113 5.17533 11.5323 5.38624C11.4533 5.59715 11.4228 5.82315 11.443 6.04746V7.99996H14.3239L13.8639 11H11.4472V18.3333H8.19721Z" fill="currentColor"></path>
-                    </svg>
-                  </a>
-                  <a
-                    href="https://x.com/bestbrandsenerji"
-                    className={styles.socialItem}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="X'te Best Brands Enerji"
-                    tabIndex={isInteractive ? 0 : -1}
-                    aria-hidden={!isInteractive}
-                  >
-                    <svg
-                      preserveAspectRatio="none"
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                      className={styles.socialSvg}
-                      aria-hidden="true"
-                    >
-                      <path d="M11.425 8.82236L17.0083 2.33069H15.6833L10.8333 7.96402L6.95833 2.33069H2.5L8.35833 10.8557L2.5 17.664H3.825L8.94167 11.714L13.0333 17.664H17.5L11.425 8.82236ZM9.61667 10.9307L9.025 10.0807L4.3 3.33069H6.33333L10.1417 8.78069L10.7333 9.63069L15.6833 16.714H13.65L9.60833 10.9307H9.61667Z" fill="currentColor"></path>
-                    </svg>
-                  </a>
                 </div>
 
                 <a
                   ref={contactRef}
-                  href="https://bestbrandsenerji.com/hakkimizda/iletisim/"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/iletisim/"
                   className={styles.contactLink}
                   onClick={isInteractive ? onClose : (e) => e.preventDefault()}
                   tabIndex={isInteractive ? 0 : -1}

@@ -7,18 +7,26 @@
   height: var(--header-height);
   z-index: 90;
   background-color: transparent;
+  border-bottom: 1px solid transparent;
   padding-right: var(--scrollbar-width, 0px);
   box-sizing: border-box;
+  transition: background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
 }
 
-.onLightSection { background-color: rgba(255,255,255,.96); }
+.onLightSection {
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom-color: rgba(6, 24, 79, 0.08);
+  box-shadow: 0 2px 12px rgba(6, 24, 79, 0.04);
+}
 .onLightSection .navButton,
 .onLightSection .navDirectLink,
 .onLightSection .navDirectLink:hover { color: #06184f; }
 .onLightSection .navChevron { stroke: #06184f; }
 .onLightSection .navButton span::before { background: #06184f; }
 .onLightSection .navButton:focus-visible { outline-color: #06184f; }
-.onLightSection .mobileMenuToggle { color: #06184f; background: rgba(255,255,255,.75); border-color: rgba(6,24,79,.2); }
+.onLightSection .mobileMenuToggle { color: #06184f; background: rgba(255,255,255,.92); border-color: rgba(6,24,79,.22); }
 
 /* Editoryal Koyu Tema Header Zemin Katmanı (#111814) */
 .headerBg {
@@ -112,7 +120,7 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  transition: opacity var(--transition-fast);
+  transition: color 220ms ease, opacity var(--transition-fast);
 }
 
 .navButton:hover {
@@ -153,6 +161,25 @@
 .navButton.isActive span::before {
   transform: scaleX(1);
   transform-origin: 0% 50%;
+}
+
+.navButtonCurrent span::before {
+  display: none;
+}
+
+.navButtonCurrent span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  background: #67d685;
+  transition: background-color 220ms ease;
+}
+
+.onLightSection .navButtonCurrent span::after {
+  background: #216742;
 }
 
 /* Küçük Yön Oku - Zarif ve minimal */
@@ -207,6 +234,24 @@
   color: var(--color-white);
 }
 
+.navDirectLinkActive span {
+  position: relative;
+}
+
+.navDirectLinkActive span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  background: #67d685;
+}
+
+.onLightSection .navDirectLinkActive span::after {
+  background: #216742;
+}
+
 .navDirectLink:focus {
   outline: none;
 }
@@ -226,17 +271,17 @@
   padding: 8px;
   border-radius: 4px;
   color: var(--menu-text-primary);
-  background-color: rgba(17, 24, 20, 0.5);
+  background-color: rgba(6, 24, 79, 0.48);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
 }
 
 .mobileMenuToggle:hover {
-  background-color: rgba(17, 24, 20, 0.85);
-  border-color: rgba(255, 255, 255, 0.25);
+  background-color: rgba(6, 24, 79, 0.78);
+  border-color: rgba(255, 255, 255, 0.36);
 }
 
 .hamburgerIcon {

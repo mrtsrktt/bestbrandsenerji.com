@@ -1,4 +1,4 @@
-export type MenuPanelId = 'kurumsal' | 'yatirimlarimiz' | 'yatirimci-iliskileri';
+export type MenuPanelId = 'kurumsal' | 'yatirimlarimiz' | 'yatirimci-iliskileri' | 'kurumsal-yonetim';
 
 export interface NavLinkItem {
   id: string;
