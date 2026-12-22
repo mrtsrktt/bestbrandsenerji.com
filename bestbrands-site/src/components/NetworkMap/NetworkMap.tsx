@@ -326,6 +326,33 @@ const LOCATIONS: LocationItem[] = [
 
 const BOUNDS = { west: 24, east: 47, north: 44, south: 34 };
 
+const PIN_LAYOUT: Record<string, { beamH: number; label: 'left' | 'right'; dir?: 'up' | 'down' }> = {
+  // Batı ve İç Anadolu
+  'holding-merkezi': { beamH: 48, label: 'right' },
+  'bilecik-merkez': { beamH: 76, label: 'left' },
+  'pazaryeri-ges': { beamH: 46, label: 'right' },
+  'bozuyuk': { beamH: 26, label: 'left', dir: 'down' },
+  'eskisehir-merkez-1': { beamH: 50, label: 'left', dir: 'down' },
+  'eskisehir-merkez-2': { beamH: 22, label: 'right' },
+  'sivrihisar': { beamH: 18, label: 'right' },
+  'yalvac-ges': { beamH: 44, label: 'right' },
+  'yahyali-ges': { beamH: 48, label: 'right' },
+  // Doğu Anadolu ve Gürcistan
+  'gardabani-ges': { beamH: 48, label: 'left' },
+  'ardahan-merkez': { beamH: 44, label: 'left' },
+  'oltu': { beamH: 42, label: 'left' },
+  'kars-merkez': { beamH: 34, label: 'right' },
+  'aziziye-ges': { beamH: 58, label: 'left' },
+  'tercan-ges': { beamH: 26, label: 'left' },
+  'erzurum-merkez': { beamH: 18, label: 'right' },
+  'igdir-merkez': { beamH: 38, label: 'right' },
+  'agri-merkez': { beamH: 18, label: 'right' },
+  'ercis': { beamH: 32, label: 'right' },
+  'van-merkez': { beamH: 26, label: 'right' },
+  'tatvan-ges': { beamH: 52, label: 'left' },
+  'bitlis-merkez': { beamH: 26, label: 'left', dir: 'down' },
+};
+
 function Symbol({ type }: Pick<LocationItem, 'type'>) {
   if (type === 'solar') {
     return (
@@ -854,7 +881,7 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
           element.style.left = `${(scratchProjected.x * 0.5 + 0.5) * 100}%`;
           element.style.top = `${(-scratchProjected.y * 0.5 + 0.5) * 100}%`;
           element.style.visibility = visible ? 'visible' : 'hidden';
-          element.style.opacity = visible ? String(Math.min(1, network * 3)) : '0';
+          element.style.setProperty('--pin-opacity', visible ? String(Math.min(1, network * 3)) : '0');
         });
       } else if (pinsWereVisible) {
         pinsWereVisible = false;
@@ -862,7 +889,7 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
           const element = pinsRef.current[index];
           if (!element) return;
           element.style.visibility = 'hidden';
-          element.style.opacity = '0';
+          element.style.setProperty('--pin-opacity', '0');
         });
       }
 
@@ -889,21 +916,22 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
             const sectionRect = section.getBoundingClientRect();
             const sectionW = sectionRect.width || section.clientWidth;
             const sectionH = sectionRect.height || section.clientHeight;
-            const pinScreenX = (scratchProjected.x * 0.5 + 0.5) * sectionW + (pin.dx ?? 0);
-            const pinScreenY = (-scratchProjected.y * 0.5 + 0.5) * sectionH + (pin.dy ?? 0);
+            const pinLayout = PIN_LAYOUT[pin.id] ?? { beamH: 34, label: pin.label ?? 'right', dir: 'up' as const };
+            const pinScreenX = (scratchProjected.x * 0.5 + 0.5) * sectionW;
+            const pinScreenY =
+              (-scratchProjected.y * 0.5 + 0.5) * sectionH +
+              (pinLayout.dir === 'down' ? pinLayout.beamH : -pinLayout.beamH);
 
             const pinEl = pinsRef.current[selectedIndex];
             let pinBounds: { left: number; right: number; centerY: number } | undefined;
             if (pinEl) {
-              const symEl = pinEl.querySelector(`.${styles.symbol}`);
-              const lblEl = pinEl.querySelector('strong');
-              const symRect = symEl?.getBoundingClientRect();
-              const lblRect = lblEl?.getBoundingClientRect();
-              if (symRect && lblRect && symRect.width > 0 && lblRect.width > 0) {
+              const headEl = pinEl.querySelector(`.${styles.head}`);
+              const headRect = headEl?.getBoundingClientRect();
+              if (headRect && headRect.width > 0 && headRect.height > 0) {
                 pinBounds = {
-                  left: Math.min(symRect.left, lblRect.left) - sectionRect.left,
-                  right: Math.max(symRect.right, lblRect.right) - sectionRect.left,
-                  centerY: (symRect.top + symRect.height / 2) - sectionRect.top,
+                  left: headRect.left - sectionRect.left,
+                  right: headRect.right - sectionRect.left,
+                  centerY: (headRect.top + headRect.height / 2) - sectionRect.top,
                 };
               }
             }
@@ -918,7 +946,7 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
               sectionH,
               cardW,
               cardH,
-              pin.label ?? 'right',
+              pinLayout.label,
               pinBounds
             );
 
@@ -1015,8 +1043,7 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
 
       <div className={styles.globePins} aria-hidden={stage === 'idle'} key={playId}>
         {pinPositions.map((pin, index) => {
-          const dx = pin.dx ?? 0,
-            dy = pin.dy ?? 0;
+          const layout = PIN_LAYOUT[pin.id] ?? { beamH: 34, label: pin.label ?? 'right' };
           const isSelected = selectedLocation?.id === pin.id;
           return (
             <button
@@ -1027,7 +1054,8 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
               type="button"
               className={`${styles.pin} ${isInteractive ? styles.interactive : ''} ${isSelected ? styles.active : ''}`}
               data-type={pin.type}
-              data-label={pin.label ?? 'right'}
+              data-label={layout.label}
+              data-dir={layout.dir ?? 'up'}
               data-active={isSelected ? 'true' : 'false'}
               tabIndex={isInteractive ? 0 : -1}
               onClick={(e) => {
@@ -1059,19 +1087,21 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
               aria-expanded={isSelected}
               style={
                 {
-                  '--delay': `${index * 58}ms`,
-                  '--dx': `${dx}px`,
-                  '--dy': `${dy}px`,
-                  '--line': `${Math.hypot(dx, dy)}px`,
-                  '--angle': `${Math.atan2(dy, dx)}rad`,
+                  '--delay': `${index * 45}ms`,
+                  '--beam-h': `${layout.beamH}px`,
                 } as React.CSSProperties
               }
             >
-              <span className={styles.ripple} />
-              <span className={styles.symbol}>
-                <Symbol type={pin.type} />
+              <span className={styles.groundHalo} aria-hidden="true" />
+              <span className={styles.ripple} aria-hidden="true" />
+              <span className={styles.groundCore} aria-hidden="true" />
+              <span className={styles.beam} aria-hidden="true" />
+              <span className={styles.head}>
+                <span className={styles.symbol}>
+                  <Symbol type={pin.type} />
+                </span>
+                <strong>{pin.name}</strong>
               </span>
-              <strong>{pin.name}</strong>
             </button>
           );
         })}
