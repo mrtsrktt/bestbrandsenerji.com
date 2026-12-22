@@ -9,6 +9,7 @@ export type LocationType = 'solar' | 'car' | 'hq';
 // Kaynak Bilgileri (Kullanıcı arayüzünde gösterilmez; iç dokümantasyon referansıdır):
 // - Kurulu güçler: KAP 2026 Q3 Faaliyet Raporu (https://www.kap.org.tr/tr/api/file/download/4028328ca17e4f5d01a18cef21267bf0)
 // - Arazi alanları: Best Brands Enerji Portföy Sayfası (https://bestbrandsenerji.com/portfolio/)
+// - Gürcistan Gardabani GES: KAP 1706278 (03.12.2026) — Slov Energy Georgia LTD (%100 bağlı ortaklık), 50 MW (AC), Gardabani Belediyesi
 export interface LocationItem {
   id: string;
   name: string;
@@ -22,6 +23,9 @@ export interface LocationItem {
   // Solar
   mediaBase?: string;
   rawCapacityMWp?: number;
+  installedCapacityLabel?: string;
+  subsidiaryName?: string;
+  countryLabel?: string;
   areaDönüm?: number;
   isGroupTotal?: boolean;
   groupName?: string;
@@ -30,7 +34,7 @@ export interface LocationItem {
   targetDate?: string;
   isProvisionalDraft?: boolean;
   provisionalNote?: string;
-  // HQ
+  // HQ / General
   description?: string;
 }
 
@@ -123,12 +127,27 @@ function computeCardPlacement(
 const LOCATIONS: LocationItem[] = [
   ...solarPlants,
   {
+    id: 'gardabani-ges',
+    name: 'Gardabani GES',
+    lat: 41.46,
+    lon: 45.09,
+    type: 'solar',
+    label: 'left',
+    dx: -12,
+    dy: -24,
+    province: 'Gardabani, Gürcistan',
+    countryLabel: 'Gürcistan',
+    installedCapacityLabel: '50 MW (AC)',
+    subsidiaryName: 'Slov Energy Georgia LTD (%100)',
+    description: 'Gürcistan’ın Gardabani Belediyesi’nde inşa ve işletme sürecindeki güneş enerjisi santrali yatırımı.',
+  },
+  {
     id: 'igdir-merkez',
     name: 'Iğdır Merkez',
     lat: 39.92,
     lon: 44.04,
     type: 'car',
-    dx: 36,
+    dx: 24,
     dy: 10,
     province: 'Iğdır',
     targetDate: 'Hedeflenen başlangıç: Ağustos 2027',
@@ -417,7 +436,7 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
       lastFocusedElementRef.current = element;
       setIsClosing(false);
       if (selectedLocationIdRef.current === pin.id) {
-        if (pin.type === 'solar') {
+        if (pin.type === 'solar' && pin.mediaBase) {
           ensureSolarVideoPlays(solarVideoRef.current);
         }
         return;
@@ -464,7 +483,9 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
   );
 
   useEffect(() => {
-    if (selectedLocation?.type === 'solar') ensureSolarVideoPlays(solarVideoRef.current);
+    if (selectedLocation?.type === 'solar' && selectedLocation.mediaBase) {
+      ensureSolarVideoPlays(solarVideoRef.current);
+    }
   }, [selectedLocation, ensureSolarVideoPlays]);
 
   useEffect(() => {
@@ -692,8 +713,8 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
     scene.add(fill);
 
     const startDirection = geo(22, 76),
-      turkeyDirection = geo(38.35, 37),
-      flightRotation = new THREE.Quaternion().setFromUnitVectors(startDirection, turkeyDirection);
+      regionDirection = geo(39.2, 38.6),
+      flightRotation = new THREE.Quaternion().setFromUnitVectors(startDirection, regionDirection);
 
     earth.rotation.y = 0;
     camera.position.copy(startDirection).multiplyScalar(3.28);
@@ -706,8 +727,8 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
     controls.enableDamping = true;
     controls.dampingFactor = 0.075;
     controls.rotateSpeed = 0.34;
-    controls.minDistance = 1.21;
-    controls.maxDistance = 1.52;
+    controls.minDistance = 1.28;
+    controls.maxDistance = 1.62;
     controls.target.set(0, 0, 0);
 
     let userTurning = false,
@@ -783,7 +804,7 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
       if (animation.playing || !animation.completed) {
         scratchQuat.slerpQuaternions(identityQuat, flightRotation, orbit);
         scratchDir.copy(startDirection).applyAxisAngle(yAxis, idleTurn).applyQuaternion(scratchQuat);
-        camera.position.copy(scratchDir).multiplyScalar(THREE.MathUtils.lerp(3.28, 1.27, dolly));
+        camera.position.copy(scratchDir).multiplyScalar(THREE.MathUtils.lerp(3.28, 1.38, dolly));
         camera.up.set(Math.sin(flight * Math.PI) * 0.055, 1, Math.sin(flight * Math.PI * 2) * 0.012).normalize();
         camera.lookAt(0, 0, 0);
       }
@@ -791,8 +812,8 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
       if (controls.enabled) {
         controls.update();
         if (!userTurning && !selectedLocationIdRef.current && now > returnAt) {
-          const radius = THREE.MathUtils.lerp(camera.position.length(), 1.27, 0.035);
-          scratchCurrent.copy(camera.position).normalize().lerp(turkeyDirection, 0.035).normalize();
+          const radius = THREE.MathUtils.lerp(camera.position.length(), 1.38, 0.035);
+          scratchCurrent.copy(camera.position).normalize().lerp(regionDirection, 0.035).normalize();
           camera.position.copy(scratchCurrent.multiplyScalar(radius));
           camera.lookAt(0, 0, 0);
         }
@@ -967,8 +988,10 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
     };
   }, [ready]);
 
+  const hasSelectedSolarVideo = Boolean(selectedLocation?.type === 'solar' && selectedLocation.mediaBase);
+
   return (
-    <section ref={sectionRef} className={styles.section} data-preview={selectedLocation?.type === 'solar' || undefined} id="yatirim-agimiz" aria-label="Türkiye yatırım haritası">
+    <section ref={sectionRef} className={styles.section} data-preview={hasSelectedSolarVideo || undefined} id="yatirim-agimiz" aria-label="Türkiye ve Gürcistan yatırım haritası">
       <div className={styles.space} aria-hidden="true" />
       <div ref={canvasHostRef} className={styles.globe} aria-hidden="true" />
       <div className={styles.vignette} aria-hidden="true" />
@@ -1002,13 +1025,13 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
                 openCard(pin, pinsRef.current[index]);
               }}
               onMouseEnter={() => {
-                if (pin.type === 'solar' && isInteractive) {
+                if (pin.type === 'solar' && pin.mediaBase && isInteractive) {
                   hoveredPinIdRef.current = pin.id;
                   openCard(pin, pinsRef.current[index]);
                 }
               }}
               onMouseLeave={() => {
-                if (pin.type === 'solar' && isInteractive) {
+                if (pin.type === 'solar' && pin.mediaBase && isInteractive) {
                   if (hoveredPinIdRef.current === pin.id) {
                     hoveredPinIdRef.current = null;
                   }
@@ -1059,20 +1082,20 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
           display: selectedLocation ? 'block' : 'none',
         }}
         onMouseEnter={() => {
-          if (selectedLocation?.type === 'solar') {
+          if (hasSelectedSolarVideo) {
             isHoveringCardRef.current = true;
             cancelClosingAndResume();
           }
         }}
         onMouseLeave={() => {
-          if (selectedLocation?.type === 'solar') {
+          if (hasSelectedSolarVideo) {
             isHoveringCardRef.current = false;
             scheduleSolarHoverClose(160);
           }
         }}
       >
         {selectedLocation &&
-          (selectedLocation.type === 'solar' ? (
+          (selectedLocation.type === 'solar' && selectedLocation.mediaBase ? (
             <div
               ref={measureCard}
               key={selectedLocation.id}
@@ -1136,12 +1159,18 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
                     className={`${styles.cardCategoryDot} ${
                       selectedLocation.type === 'car'
                         ? styles.cardCategoryDotCar
-                        : styles.cardCategoryDotHq
+                        : selectedLocation.type === 'hq'
+                        ? styles.cardCategoryDotHq
+                        : ''
                     }`}
                     aria-hidden="true"
                   />
                   <span>
-                    {selectedLocation.type === 'car'
+                    {selectedLocation.type === 'solar'
+                      ? selectedLocation.countryLabel
+                        ? `Güneş Enerjisi Santrali • ${selectedLocation.countryLabel}`
+                        : 'Güneş Enerjisi Santrali'
+                      : selectedLocation.type === 'car'
                       ? selectedLocation.isProvisionalDraft
                         ? 'Araç Muayene • Taslak'
                         : 'Araç Muayene İstasyonu'
@@ -1168,6 +1197,26 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
                 <p className={styles.cardProvince}>{selectedLocation.province}</p>
               </div>
 
+              {selectedLocation.type === 'solar' && (
+                <div className={styles.solarInfoSection}>
+                  {selectedLocation.installedCapacityLabel && (
+                    <div className={styles.solarInfoRow}>
+                      <span>Kurulu Güç</span>
+                      <strong>{selectedLocation.installedCapacityLabel}</strong>
+                    </div>
+                  )}
+                  {selectedLocation.subsidiaryName && (
+                    <div className={styles.solarInfoRow}>
+                      <span>Bağlı Ortaklık</span>
+                      <strong>{selectedLocation.subsidiaryName}</strong>
+                    </div>
+                  )}
+                  {selectedLocation.description && (
+                    <p className={styles.hqText}>{selectedLocation.description}</p>
+                  )}
+                </div>
+              )}
+
               {selectedLocation.type === 'car' && (
                 <div className={styles.carSection}>
                   <div className={styles.statusRow}>
@@ -1191,7 +1240,7 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
 
       {stage === 'idle' && (
         <div className={styles.launch}>
-          <span>BEST BRANDS • TÜRKİYE YATIRIM AĞI</span>
+          <span>BEST BRANDS • TÜRKİYE & GÜRCİSTAN YATIRIM AĞI</span>
           <button type="button" onClick={play} disabled={!assetsReady}>
             <i aria-hidden="true" />
             {assetsReady ? 'Yatırım Ağını Keşfet' : 'Sahne hazırlanıyor'}

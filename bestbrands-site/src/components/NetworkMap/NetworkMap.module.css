@@ -75,6 +75,12 @@
 .solarCta:hover svg{transform:translateX(3px)}
 @media(hover:none){.solarClose{opacity:1}}
 
+/* Solar KAP Info Section (without preview video) */
+.solarInfoSection{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)}
+.solarInfoRow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:11.5px;line-height:1.35}
+.solarInfoRow span{color:rgba(200,218,238,.68);flex-shrink:0}
+.solarInfoRow strong{color:#f8fafc;font-weight:550;text-align:right}
+
 /* Car Section */
 .carSection{display:flex;flex-direction:column;gap:6px}
 .statusRow{display:inline-flex;align-items:center;gap:7px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)}
