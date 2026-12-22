@@ -134,7 +134,7 @@ const LOCATIONS: LocationItem[] = [
     type: 'solar',
     label: 'left',
     dx: -12,
-    dy: -24,
+    dy: -16,
     province: 'Gardabani, Gürcistan',
     countryLabel: 'Gürcistan',
     installedCapacityLabel: '50 MW (AC)',
@@ -713,8 +713,12 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
     scene.add(fill);
 
     const startDirection = geo(22, 76),
-      regionDirection = geo(39.2, 38.6),
+      regionDirection = geo(39.25, 37.45),
       flightRotation = new THREE.Quaternion().setFromUnitVectors(startDirection, regionDirection);
+
+    const getTargetDistance = (aspect: number) =>
+      Math.max(1.22, Math.min(1.48, 1.012 + 0.42 / Math.max(aspect, 0.85)));
+    let targetDistance = 1.25;
 
     earth.rotation.y = 0;
     camera.position.copy(startDirection).multiplyScalar(3.28);
@@ -727,8 +731,8 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
     controls.enableDamping = true;
     controls.dampingFactor = 0.075;
     controls.rotateSpeed = 0.34;
-    controls.minDistance = 1.28;
-    controls.maxDistance = 1.62;
+    controls.minDistance = 1.18;
+    controls.maxDistance = 1.56;
     controls.target.set(0, 0, 0);
 
     let userTurning = false,
@@ -766,6 +770,12 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
       if (width <= 0 || height <= 0) return;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
+      targetDistance = getTargetDistance(camera.aspect);
+      controls.minDistance = Math.max(1.16, targetDistance - 0.06);
+      controls.maxDistance = targetDistance + 0.28;
+      if (animationRef.current.completed && !animationRef.current.playing && !userTurning) {
+        camera.position.normalize().multiplyScalar(targetDistance);
+      }
       camera.updateProjectionMatrix();
     };
     const ro = new ResizeObserver(resize);
@@ -804,7 +814,7 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
       if (animation.playing || !animation.completed) {
         scratchQuat.slerpQuaternions(identityQuat, flightRotation, orbit);
         scratchDir.copy(startDirection).applyAxisAngle(yAxis, idleTurn).applyQuaternion(scratchQuat);
-        camera.position.copy(scratchDir).multiplyScalar(THREE.MathUtils.lerp(3.28, 1.38, dolly));
+        camera.position.copy(scratchDir).multiplyScalar(THREE.MathUtils.lerp(3.28, targetDistance, dolly));
         camera.up.set(Math.sin(flight * Math.PI) * 0.055, 1, Math.sin(flight * Math.PI * 2) * 0.012).normalize();
         camera.lookAt(0, 0, 0);
       }
@@ -812,7 +822,7 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
       if (controls.enabled) {
         controls.update();
         if (!userTurning && !selectedLocationIdRef.current && now > returnAt) {
-          const radius = THREE.MathUtils.lerp(camera.position.length(), 1.38, 0.035);
+          const radius = THREE.MathUtils.lerp(camera.position.length(), targetDistance, 0.035);
           scratchCurrent.copy(camera.position).normalize().lerp(regionDirection, 0.035).normalize();
           camera.position.copy(scratchCurrent.multiplyScalar(radius));
           camera.lookAt(0, 0, 0);
