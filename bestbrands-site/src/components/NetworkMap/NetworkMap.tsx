@@ -20,6 +20,7 @@ export interface LocationItem {
   dy?: number;
   province: string;
   // Solar
+  mediaBase?: string;
   rawCapacityMWp?: number;
   areaDönüm?: number;
   isGroupTotal?: boolean;
@@ -31,10 +32,6 @@ export interface LocationItem {
   provisionalNote?: string;
   // HQ
   description?: string;
-}
-
-function formatCapacityMWp(val: number): string {
-  return `${val.toFixed(2)} MWp`;
 }
 
 interface CardPlacement {
@@ -51,25 +48,36 @@ function computeCardPlacement(
   containerH: number,
   cardW: number,
   cardH: number,
-  labelDir: 'left' | 'right'
+  labelDir: 'left' | 'right',
+  pinBounds?: { left: number; right: number; centerY: number }
 ): CardPlacement {
   const isMobile = containerW < 720;
   let side: 'right' | 'left' | 'top' | 'bottom' = 'right';
   let x = 0;
   let y = 0;
 
+  const anchorY = pinBounds ? pinBounds.centerY : pinY;
+
   if (isMobile) {
-    if (pinY > containerH * 0.52) {
+    if (anchorY > containerH * 0.52) {
       side = 'top';
-      y = pinY - cardH - 14;
+      y = anchorY - cardH - 18;
     } else {
       side = 'bottom';
-      y = pinY + 22;
+      y = anchorY + 24;
     }
     x = pinX - cardW / 2;
   } else {
-    const pinRightExtent = labelDir === 'right' ? pinX + 80 : pinX + 20;
-    const pinLeftExtent = labelDir === 'left' ? pinX - 80 : pinX - 20;
+    const pinRightExtent = pinBounds
+      ? pinBounds.right
+      : labelDir === 'right'
+      ? pinX + 125
+      : pinX + 20;
+    const pinLeftExtent = pinBounds
+      ? pinBounds.left
+      : labelDir === 'left'
+      ? pinX - 125
+      : pinX - 20;
 
     const spaceRight = containerW - pinRightExtent;
     const spaceLeft = pinLeftExtent;
@@ -77,18 +85,18 @@ function computeCardPlacement(
     if (spaceRight >= cardW + 16) {
       side = 'right';
       x = pinRightExtent + 12;
-      y = pinY - cardH / 2;
+      y = anchorY - cardH / 2;
     } else if (spaceLeft >= cardW + 16) {
       side = 'left';
       x = pinLeftExtent - cardW - 12;
-      y = pinY - cardH / 2;
+      y = anchorY - cardH / 2;
     } else {
-      if (pinY > containerH * 0.5) {
+      if (anchorY > containerH * 0.5) {
         side = 'top';
-        y = pinY - cardH - 16;
+        y = anchorY - cardH - 20;
       } else {
         side = 'bottom';
-        y = pinY + 24;
+        y = anchorY + 26;
       }
       x = pinX - cardW / 2;
     }
@@ -99,7 +107,7 @@ function computeCardPlacement(
 
   let pointerOffset = 24;
   if (side === 'right' || side === 'left') {
-    pointerOffset = Math.max(16, Math.min(cardH - 16, pinY - clampedY));
+    pointerOffset = Math.max(16, Math.min(cardH - 16, anchorY - clampedY));
   } else {
     pointerOffset = Math.max(16, Math.min(cardW - 16, pinX - clampedX));
   }
@@ -326,10 +334,8 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const pinsRef = useRef<Array<HTMLButtonElement | null>>([]);
-  const filmRef = useRef<HTMLVideoElement>(null);
   const animationRef = useRef({ start: 0, playing: false, completed: false });
   const [assetsReady, setAssetsReady] = useState(false);
-  const [filmReady, setFilmReady] = useState(false);
   const [playId, setPlayId] = useState(0);
   const [stage, setStage] = useState<'idle' | 'flight' | 'network' | 'complete'>('idle');
   const [selectedLocation, setSelectedLocation] = useState<LocationItem | null>(null);
@@ -337,10 +343,20 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
   const selectedLocationIdRef = useRef<string | null>(null);
   const cardAnchorRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const cardDimensionsRef = useRef<{ width: number; height: number }>({ width: 290, height: 160 });
+  const cardDimensionsRef = useRef<{ width: number; height: number }>({ width: 316, height: 232 });
+  const lastCardStyleRef = useRef<{ transform: string; side: string; pointerOffset: string }>({
+    transform: '',
+    side: '',
+    pointerOffset: '',
+  });
+
   const closingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoverCloseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoveredPinIdRef = useRef<string | null>(null);
+  const isHoveringCardRef = useRef(false);
   const lastFocusedElementRef = useRef<HTMLElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const solarVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const isInteractive = stage === 'complete';
 
@@ -355,44 +371,106 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
   );
 
   const play = useCallback(() => {
-    if (!assetsReady || !filmReady || animationRef.current.playing) return;
+    if (!assetsReady || animationRef.current.playing) return;
     setSelectedLocation(null);
     selectedLocationIdRef.current = null;
-    if (filmRef.current) {
-      filmRef.current.currentTime = 0;
-      filmRef.current.playbackRate = 4;
-      void filmRef.current.play();
-    }
     setPlayId((value) => value + 1);
     setStage('flight');
     animationRef.current = { start: performance.now(), playing: true, completed: false };
-  }, [assetsReady, filmReady]);
+  }, [assetsReady]);
+
+  const clearHoverCloseTimer = useCallback(() => {
+    if (hoverCloseTimeoutRef.current) {
+      clearTimeout(hoverCloseTimeoutRef.current);
+      hoverCloseTimeoutRef.current = null;
+    }
+  }, []);
+
+  const ensureSolarVideoPlays = useCallback((video: HTMLVideoElement | null) => {
+    if (!video || !video.paused) return;
+    video.muted = true;
+    video.play().catch((error) => {
+      if (error.name !== 'AbortError' && video.isConnected) video.controls = true;
+    });
+  }, []);
+
+  const cancelClosingAndResume = useCallback(() => {
+    clearHoverCloseTimer();
+    if (closingTimeoutRef.current) {
+      clearTimeout(closingTimeoutRef.current);
+      closingTimeoutRef.current = null;
+    }
+    setIsClosing(false);
+    ensureSolarVideoPlays(solarVideoRef.current);
+  }, [clearHoverCloseTimer, ensureSolarVideoPlays]);
 
   const openCard = useCallback(
     (pin: LocationItem, element: HTMLButtonElement | null) => {
       if (!isInteractive) return;
+      clearHoverCloseTimer();
       if (closingTimeoutRef.current) {
         clearTimeout(closingTimeoutRef.current);
         closingTimeoutRef.current = null;
       }
       lastFocusedElementRef.current = element;
       setIsClosing(false);
+      if (selectedLocationIdRef.current === pin.id) {
+        if (pin.type === 'solar') {
+          ensureSolarVideoPlays(solarVideoRef.current);
+        }
+        return;
+      }
+      lastCardStyleRef.current = { transform: '', side: '', pointerOffset: '' };
       setSelectedLocation(pin);
       selectedLocationIdRef.current = pin.id;
     },
-    [isInteractive]
+    [isInteractive, clearHoverCloseTimer, ensureSolarVideoPlays]
   );
 
-  const closeCard = useCallback(() => {
-    if (closingTimeoutRef.current) clearTimeout(closingTimeoutRef.current);
-    setIsClosing(true);
-    closingTimeoutRef.current = setTimeout(() => {
-      setSelectedLocation(null);
-      selectedLocationIdRef.current = null;
-      setIsClosing(false);
-      lastFocusedElementRef.current?.focus();
-    }, 180);
-  }, []);
+  const closeCard = useCallback(
+    (restoreFocus = true) => {
+      clearHoverCloseTimer();
+      hoveredPinIdRef.current = null;
+      isHoveringCardRef.current = false;
+      if (closingTimeoutRef.current) clearTimeout(closingTimeoutRef.current);
+      if (solarVideoRef.current) {
+        solarVideoRef.current.pause();
+      }
+      setIsClosing(true);
+      closingTimeoutRef.current = setTimeout(() => {
+        setSelectedLocation(null);
+        selectedLocationIdRef.current = null;
+        setIsClosing(false);
+        if (restoreFocus) {
+          lastFocusedElementRef.current?.focus();
+        }
+      }, 180);
+    },
+    [clearHoverCloseTimer]
+  );
+
+  const scheduleSolarHoverClose = useCallback(
+    (delayMs: number) => {
+      clearHoverCloseTimer();
+      hoverCloseTimeoutRef.current = setTimeout(() => {
+        hoverCloseTimeoutRef.current = null;
+        if (hoveredPinIdRef.current || isHoveringCardRef.current) return;
+        closeCard(false);
+      }, delayMs);
+    },
+    [clearHoverCloseTimer, closeCard]
+  );
+
+  useEffect(() => {
+    if (selectedLocation?.type === 'solar') ensureSolarVideoPlays(solarVideoRef.current);
+  }, [selectedLocation, ensureSolarVideoPlays]);
+
+  useEffect(() => {
+    return () => {
+      clearHoverCloseTimer();
+      if (closingTimeoutRef.current) clearTimeout(closingTimeoutRef.current);
+    };
+  }, [clearHoverCloseTimer]);
 
   const measureCard = useCallback((node: HTMLDivElement | null) => {
     cardRef.current = node;
@@ -458,29 +536,12 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
         -Math.cos((lat * Math.PI) / 180) * Math.sin((lon * Math.PI) / 180)
       ).normalize();
 
-    const readiness = { earth: false, map: false, space: false };
-    const markReady = () => {
-      if (readiness.earth && readiness.map && readiness.space) setAssetsReady(true);
+    // The WebGL globe is the intro. Only its own texture is essential.
+    let disposed = false;
+    const allowFlight = () => {
+      if (!disposed) setAssetsReady(true);
     };
-
-    const mapPreload = new Image();
-    mapPreload.onload = () => {
-      readiness.map = true;
-      markReady();
-    };
-    mapPreload.src = '/assets/turkey-satellite.jpg';
-
-    const spacePreload = new Image();
-    spacePreload.onload = () => {
-      readiness.space = true;
-      markReady();
-    };
-    spacePreload.src = '/assets/cinematic-starfield.png';
-
-    const earthTexture = loader.load('/assets/earth-day-8k.jpg', () => {
-      readiness.earth = true;
-      markReady();
-    });
+    const earthTexture = loader.load('/assets/earth-day-8k.jpg', allowFlight, undefined, allowFlight);
     earthTexture.colorSpace = THREE.SRGBColorSpace;
     earthTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
     earthTexture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -499,7 +560,8 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
     );
     scene.add(earth);
 
-    const detailTexture = loader.load('/assets/turkey-satellite.jpg');
+    let lastView = '';
+    const detailTexture = loader.load('/assets/turkey-satellite.jpg', () => { lastView = ''; });
     detailTexture.colorSpace = THREE.SRGBColorSpace;
     detailTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
     detailTexture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -630,6 +692,7 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
     observer.observe(section);
 
     const resize = () => {
+      lastView = '';
       const { width, height } = section.getBoundingClientRect();
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
@@ -641,6 +704,11 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
 
     const render = (now: number) => {
       const animation = animationRef.current;
+      if (!visibility.current && !animation.playing) {
+        lastView = '';
+        raf = requestAnimationFrame(render);
+        return;
+      }
       let flight = animation.completed ? 1 : 0,
         network = animation.completed ? 1 : 0;
       if (animation.playing) {
@@ -673,7 +741,7 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
       controls.enabled = animation.completed && !animation.playing;
       if (controls.enabled) {
         controls.update();
-        if (!userTurning && now > returnAt) {
+        if (!userTurning && !selectedLocationIdRef.current && now > returnAt) {
           const radius = THREE.MathUtils.lerp(camera.position.length(), 1.27, 0.035);
           const current = camera.position.clone().normalize();
           current.lerp(turkeyDirection, 0.035).normalize();
@@ -687,10 +755,12 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
       detailMaterial.opacity = smooth(THREE.MathUtils.clamp((flight - 0.72) / 0.22, 0, 1)) * 0.92;
       const cloud = flight < 0.8 ? 0 : flight < 0.91 ? smooth((flight - 0.8) / 0.11) : flight < 0.97 ? 1 - smooth((flight - 0.91) / 0.06) : 0;
 
-      section.style.setProperty('--flight', flight.toFixed(4));
-      section.style.setProperty('--journey', journey.toFixed(4));
-      section.style.setProperty('--cloud', cloud.toFixed(4));
-      section.style.setProperty('--network', network.toFixed(4));
+      if (animation.playing || !lastView) {
+        section.style.setProperty('--flight', flight.toFixed(4));
+        section.style.setProperty('--journey', journey.toFixed(4));
+        section.style.setProperty('--cloud', cloud.toFixed(4));
+        section.style.setProperty('--network', network.toFixed(4));
+      }
 
       const cameraFacing = camera.position.clone().normalize();
       locationVectors.forEach((local, index) => {
@@ -725,13 +795,30 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
             cardAnchor.style.opacity = '1';
             cardAnchor.style.pointerEvents = 'auto';
 
-            const sectionW = section.clientWidth;
-            const sectionH = section.clientHeight;
+            const sectionRect = section.getBoundingClientRect();
+            const sectionW = sectionRect.width || section.clientWidth;
+            const sectionH = sectionRect.height || section.clientHeight;
             const pinScreenX = (projected.x * 0.5 + 0.5) * sectionW + (pin.dx ?? 0);
             const pinScreenY = (-projected.y * 0.5 + 0.5) * sectionH + (pin.dy ?? 0);
 
-            const cardW = cardDimensionsRef.current.width || 290;
-            const cardH = cardDimensionsRef.current.height || 160;
+            const pinEl = pinsRef.current[selectedIndex];
+            let pinBounds: { left: number; right: number; centerY: number } | undefined;
+            if (pinEl) {
+              const symEl = pinEl.querySelector(`.${styles.symbol}`);
+              const lblEl = pinEl.querySelector('strong');
+              const symRect = symEl?.getBoundingClientRect();
+              const lblRect = lblEl?.getBoundingClientRect();
+              if (symRect && lblRect && symRect.width > 0 && lblRect.width > 0) {
+                pinBounds = {
+                  left: Math.min(symRect.left, lblRect.left) - sectionRect.left,
+                  right: Math.max(symRect.right, lblRect.right) - sectionRect.left,
+                  centerY: (symRect.top + symRect.height / 2) - sectionRect.top,
+                };
+              }
+            }
+
+            const cardW = cardDimensionsRef.current.width || 316;
+            const cardH = cardDimensionsRef.current.height || 232;
 
             const placement = computeCardPlacement(
               pinScreenX,
@@ -740,25 +827,44 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
               sectionH,
               cardW,
               cardH,
-              pin.label ?? 'right'
+              pin.label ?? 'right',
+              pinBounds
             );
 
-            cardAnchor.style.transform = `translate3d(${Math.round(placement.x)}px, ${Math.round(placement.y)}px, 0)`;
-            if (cardAnchor.getAttribute('data-placement') !== placement.side) {
-              cardAnchor.setAttribute('data-placement', placement.side);
+            const nextTransform = `translate3d(${Math.round(placement.x)}px, ${Math.round(placement.y)}px, 0)`;
+            const nextPointer = `${Math.round(placement.pointerOffset)}px`;
+            if (lastCardStyleRef.current.transform !== nextTransform) {
+              cardAnchor.style.transform = nextTransform;
+              lastCardStyleRef.current.transform = nextTransform;
             }
-            cardAnchor.style.setProperty('--pointer-offset', `${Math.round(placement.pointerOffset)}px`);
+            if (lastCardStyleRef.current.side !== placement.side) {
+              cardAnchor.setAttribute('data-placement', placement.side);
+              lastCardStyleRef.current.side = placement.side;
+            }
+            if (lastCardStyleRef.current.pointerOffset !== nextPointer) {
+              cardAnchor.style.setProperty('--pointer-offset', nextPointer);
+              lastCardStyleRef.current.pointerOffset = nextPointer;
+            }
           }
         }
       }
 
-      if (visibility.current) renderer.render(scene, camera);
+      if (visibility.current) {
+        // A stationary map needs no GPU redraw while the HTML preview plays.
+        const view = animation.completed
+          ? [...camera.position.toArray().map(value => value.toFixed(6)), camera.up.x,
+              renderer.domElement.width, renderer.domElement.height].join(',')
+          : '';
+        if (!view || view !== lastView) renderer.render(scene, camera);
+        lastView = view;
+      } else lastView = '';
       raf = requestAnimationFrame(render);
     };
 
     raf = requestAnimationFrame(render);
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(raf);
       observer.disconnect();
       ro.disconnect();
@@ -780,20 +886,8 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
   }, [ready]);
 
   return (
-    <section ref={sectionRef} className={styles.section} id="yatirim-agimiz" aria-label="Türkiye yatırım haritası">
+    <section ref={sectionRef} className={styles.section} data-preview={selectedLocation?.type === 'solar' || undefined} id="yatirim-agimiz" aria-label="Türkiye yatırım haritası">
       <div className={styles.space} aria-hidden="true" />
-      <video
-        ref={filmRef}
-        className={styles.earthFilm}
-        src={ready ? '/assets/nasa-earth-intro.mp4' : undefined}
-        autoPlay={ready}
-        muted
-        loop
-        playsInline
-        preload={ready ? 'auto' : 'none'}
-        onCanPlay={() => setFilmReady(true)}
-        aria-hidden="true"
-      />
       <div ref={canvasHostRef} className={styles.globe} aria-hidden="true" />
       <div className={styles.vignette} aria-hidden="true" />
       <div className={styles.clouds} aria-hidden="true">
@@ -822,6 +916,20 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
               onClick={(e) => {
                 e.stopPropagation();
                 openCard(pin, pinsRef.current[index]);
+              }}
+              onMouseEnter={() => {
+                if (pin.type === 'solar' && isInteractive) {
+                  hoveredPinIdRef.current = pin.id;
+                  openCard(pin, pinsRef.current[index]);
+                }
+              }}
+              onMouseLeave={() => {
+                if (pin.type === 'solar' && isInteractive) {
+                  if (hoveredPinIdRef.current === pin.id) {
+                    hoveredPinIdRef.current = null;
+                  }
+                  scheduleSolarHoverClose(280);
+                }
               }}
               aria-label={`${pin.name} - ${
                 pin.type === 'solar'
@@ -866,109 +974,143 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
         style={{
           display: selectedLocation ? 'block' : 'none',
         }}
+        onMouseEnter={() => {
+          if (selectedLocation?.type === 'solar') {
+            isHoveringCardRef.current = true;
+            cancelClosingAndResume();
+          }
+        }}
+        onMouseLeave={() => {
+          if (selectedLocation?.type === 'solar') {
+            isHoveringCardRef.current = false;
+            scheduleSolarHoverClose(160);
+          }
+        }}
       >
-        {selectedLocation && (
-          <div
-            ref={measureCard}
-            key={selectedLocation.id}
-            className={`${styles.card} ${isClosing ? styles.closing : ''}`}
-            role="dialog"
-            aria-labelledby="card-title"
-          >
-            <span className={styles.cardPointer} aria-hidden="true" />
-
-            <div className={styles.cardHeader}>
-              <div className={styles.cardCategory}>
-                <span
-                  className={`${styles.cardCategoryDot} ${
-                    selectedLocation.type === 'car'
-                      ? styles.cardCategoryDotCar
-                      : selectedLocation.type === 'hq'
-                      ? styles.cardCategoryDotHq
-                      : ''
-                  }`}
-                  aria-hidden="true"
-                />
-                <span>
-                  {selectedLocation.type === 'solar'
-                    ? 'Güneş Enerjisi Santrali'
-                    : selectedLocation.type === 'car'
-                    ? selectedLocation.isProvisionalDraft
-                      ? 'Araç Muayene • Taslak'
-                      : 'Araç Muayene İstasyonu'
-                    : 'Genel Merkez'}
-                </span>
+        {selectedLocation &&
+          (selectedLocation.type === 'solar' ? (
+            <div
+              ref={measureCard}
+              key={selectedLocation.id}
+              className={`${styles.card} ${styles.solarCard} ${isClosing ? styles.closing : ''}`}
+              role="dialog"
+              aria-label={`${selectedLocation.name} saha videosu`}
+            >
+              <span className={styles.cardPointer} aria-hidden="true" />
+              <div className={styles.solarVideoWrap}>
+                <video
+                  ref={solarVideoRef}
+                  className={styles.solarVideo}
+                  poster={selectedLocation.mediaBase ? `/assets/ges/preview/${selectedLocation.mediaBase}-preview.webp` : undefined}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                  aria-label={`${selectedLocation.name} tanıtım videosu`}
+                >
+                  {selectedLocation.mediaBase && <>
+                    <source src={`/assets/ges/preview/${selectedLocation.mediaBase}-preview.webm`} type='video/webm; codecs="vp8"' />
+                    <source src={`/assets/ges/preview/${selectedLocation.mediaBase}-preview.mp4`} type="video/mp4" />
+                  </>}
+                </video>
+                <button
+                  ref={closeButtonRef}
+                  type="button"
+                  className={styles.solarClose}
+                  onClick={() => closeCard(true)}
+                  aria-label="Videoyu kapat"
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+                  </svg>
+                </button>
               </div>
-              <button
-                ref={closeButtonRef}
-                type="button"
-                className={styles.cardClose}
-                onClick={closeCard}
-                aria-label="Bilgi kartını kapat"
+              <a
+                href={`/yatirimlarimiz/${selectedLocation.id}/`}
+                className={styles.solarCta}
               >
+                <span>Sahayı İncele</span>
                 <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+                  <path d="M3.25 8h9.5M8.75 3.75L13 8l-4.25 4.25" />
                 </svg>
-              </button>
+              </a>
             </div>
+          ) : (
+            <div
+              ref={measureCard}
+              key={selectedLocation.id}
+              className={`${styles.card} ${isClosing ? styles.closing : ''}`}
+              role="dialog"
+              aria-labelledby="card-title"
+            >
+              <span className={styles.cardPointer} aria-hidden="true" />
 
-            <div className={styles.cardMain}>
-              <h3 id="card-title" className={styles.cardTitle}>
-                {selectedLocation.name}
-              </h3>
-              <p className={styles.cardProvince}>{selectedLocation.province}</p>
+              <div className={styles.cardHeader}>
+                <div className={styles.cardCategory}>
+                  <span
+                    className={`${styles.cardCategoryDot} ${
+                      selectedLocation.type === 'car'
+                        ? styles.cardCategoryDotCar
+                        : styles.cardCategoryDotHq
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {selectedLocation.type === 'car'
+                      ? selectedLocation.isProvisionalDraft
+                        ? 'Araç Muayene • Taslak'
+                        : 'Araç Muayene İstasyonu'
+                      : 'Genel Merkez'}
+                  </span>
+                </div>
+                <button
+                  ref={closeButtonRef}
+                  type="button"
+                  className={styles.cardClose}
+                  onClick={() => closeCard(true)}
+                  aria-label="Bilgi kartını kapat"
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className={styles.cardMain}>
+                <h3 id="card-title" className={styles.cardTitle}>
+                  {selectedLocation.name}
+                </h3>
+                <p className={styles.cardProvince}>{selectedLocation.province}</p>
+              </div>
+
+              {selectedLocation.type === 'car' && (
+                <div className={styles.carSection}>
+                  <div className={styles.statusRow}>
+                    <span className={styles.statusDot} aria-hidden="true" />
+                    <span className={styles.statusText}>{selectedLocation.targetDate}</span>
+                  </div>
+                  {selectedLocation.isProvisionalDraft && selectedLocation.provisionalNote && (
+                    <p className={styles.draftNote}>{selectedLocation.provisionalNote}</p>
+                  )}
+                </div>
+              )}
+
+              {selectedLocation.type === 'hq' && (
+                <div className={styles.hqSection}>
+                  <p className={styles.hqText}>{selectedLocation.description}</p>
+                </div>
+              )}
             </div>
-
-            {selectedLocation.type === 'solar' && (
-              <div className={styles.solarSection}>
-                <div className={styles.metricRow}>
-                  <div className={styles.metricCol}>
-                    <span className={styles.metricLabel}>
-                      {selectedLocation.isGroupTotal ? 'Tesis grubu gücü' : 'Kurulu Güç'}
-                    </span>
-                    <span className={styles.metricValue}>
-                      {selectedLocation.rawCapacityMWp ? formatCapacityMWp(selectedLocation.rawCapacityMWp) : ''}
-                    </span>
-                  </div>
-                  <div className={styles.metricDivider} aria-hidden="true" />
-                  <div className={styles.metricCol}>
-                    <span className={styles.metricLabel}>Arazi Alanı</span>
-                    <span className={styles.metricValue}>{selectedLocation.areaDönüm} dönüm</span>
-                  </div>
-                </div>
-                {selectedLocation.scopeNote && (
-                  <p className={styles.scopeNote}>{selectedLocation.scopeNote}</p>
-                )}
-              </div>
-            )}
-
-            {selectedLocation.type === 'car' && (
-              <div className={styles.carSection}>
-                <div className={styles.statusRow}>
-                  <span className={styles.statusDot} aria-hidden="true" />
-                  <span className={styles.statusText}>{selectedLocation.targetDate}</span>
-                </div>
-                {selectedLocation.isProvisionalDraft && selectedLocation.provisionalNote && (
-                  <p className={styles.draftNote}>{selectedLocation.provisionalNote}</p>
-                )}
-              </div>
-            )}
-
-            {selectedLocation.type === 'hq' && (
-              <div className={styles.hqSection}>
-                <p className={styles.hqText}>{selectedLocation.description}</p>
-              </div>
-            )}
-          </div>
-        )}
+          ))}
       </div>
 
       {stage === 'idle' && (
         <div className={styles.launch}>
           <span>BEST BRANDS • TÜRKİYE YATIRIM AĞI</span>
-          <button type="button" onClick={play} disabled={!assetsReady || !filmReady}>
+          <button type="button" onClick={play} disabled={!assetsReady}>
             <i aria-hidden="true" />
-            {assetsReady && filmReady ? 'Yatırım Ağını Keşfet' : 'Sahne hazırlanıyor'}
+            {assetsReady ? 'Yatırım Ağını Keşfet' : 'Sahne hazırlanıyor'}
           </button>
         </div>
       )}

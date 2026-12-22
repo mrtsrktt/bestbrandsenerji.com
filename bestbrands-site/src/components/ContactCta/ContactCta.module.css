@@ -2,39 +2,34 @@
   position: relative;
   display: flex;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1672 / 941;
+  height: 100svh;
+  min-height: min(620px, 100svh);
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #090a0d;
-  color: #081b4b;
+  background: #b9d7f0;
+  color: #06184f;
   isolation: isolate;
   scroll-margin-top: 100px;
 }
 
 .imageLayer {
   position: absolute;
-  top: 0;
-  left: 50%;
+  inset: 0;
   z-index: 0;
-  width: 100%;
-  height: 100%;
   overflow: hidden;
-  transform: translateX(-50%);
-  border-radius: 0;
   background: #b9d7f0;
 }
 
 .image {
   position: absolute;
-  top: 0;
+  top: -20%;
   left: 0;
   width: 100%;
   max-width: none;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
+  height: 140%;
+  object-fit: cover;
+  object-position: center center;
 }
 
 .content {
@@ -46,15 +41,18 @@
   align-items: center;
   justify-content: center;
   padding: 48px 0;
+  margin-top: -4vh;
   text-align: center;
 }
 
 .title {
-  color: #081b4b;
+  color: var(--heading-color-dark);
+  font-family: var(--heading-font-family);
   font-size: clamp(48px, 5vw, 76px);
-  font-weight: 600;
-  letter-spacing: -.055em;
-  line-height: 1.04;
+  font-weight: var(--heading-font-weight);
+  font-style: var(--heading-font-style);
+  letter-spacing: var(--heading-letter-spacing-display);
+  line-height: var(--heading-line-height-display);
   text-wrap: balance;
 }
 
@@ -65,9 +63,11 @@
 
 .title em {
   display: inline-block;
-  font-family: var(--font-italic);
-  font-weight: 500;
-  letter-spacing: -.045em;
+  font-family: inherit;
+  font-style: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  color: inherit;
 }
 
 .button {
@@ -97,12 +97,19 @@
 }
 
 @media (max-width: 967px) {
-  .imageLayer {
-    width: 100%;
+  .section {
+    height: auto;
+    min-height: 80svh;
+  }
+
+  .image {
+    top: 0;
+    height: 100%;
   }
 
   .content {
     width: min(680px, 72%);
+    margin-top: 0;
   }
 
   .title {
@@ -120,14 +127,11 @@
 
   .imageLayer {
     position: relative;
-    top: auto;
-    left: auto;
+    inset: auto;
     width: 100%;
     height: auto;
     aspect-ratio: 1672 / 941;
     margin: 0 auto;
-    transform: none;
-    border-radius: 0;
   }
 
   .image {
@@ -144,6 +148,7 @@
     left: 50%;
     width: calc(100% - 48px);
     padding: 16px 0;
+    margin-top: 0;
     transform: translate(-50%, -50%);
   }
 

@@ -1,8 +1,8 @@
-.section { background: #f5f7f6; color: #06184f; padding: 120px 0 52px; scroll-margin-top: 100px; }
+.section { background: #ffffff; color: #06184f; padding: 120px 0 52px; scroll-margin-top: 100px; }
 .container { max-width: 1328px; padding: 0 64px; margin: 0 auto; }
 .sectionHeading { margin-bottom: 70px; }
 .eyebrow { font-size: 11px; letter-spacing: .14em; font-weight: 500; margin-bottom: 20px; color: #4d655c; }
-.sectionHeading h2 { font-size: clamp(40px, 4.5vw, 64px); font-weight: 500; letter-spacing: -.045em; line-height: 1.1; }
+.sectionHeading h2 { font-family: var(--heading-font-family); font-size: clamp(40px, 4.5vw, 64px); font-weight: var(--heading-font-weight); font-style: var(--heading-font-style); letter-spacing: var(--heading-letter-spacing-display); line-height: var(--heading-line-height-display); color: var(--heading-color-dark); }
 .columns { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr); gap: clamp(56px, 7vw, 100px); align-items: start; }
 .columnLabel { font-size: 13px; color: #52615d; margin-bottom: 18px; font-weight: 500; }
 .cover { position: relative; display: block; width: 100%; aspect-ratio: 4 / 4.8; overflow: hidden; color: #fff; background: #06184f; }
@@ -11,7 +11,7 @@
 .coverPhoto { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 44% center; transition: transform .8s cubic-bezier(.28,.11,.32,1); }
 .cover:hover .coverPhoto { transform: scale(1.035); }
 .coverLogo { position: absolute; z-index: 3; width: 116px; height: auto; top: 38px; left: 36px; }
-.year { position: absolute; z-index: 3; right: 0; top: 0; padding: 22px 24px; background: #f5f7f6; color: #06184f; font-size: 24px; line-height: 1.2; letter-spacing: -.03em; }
+.year { position: absolute; z-index: 3; right: 0; top: 0; padding: 22px 24px; background: #ffffff; color: #06184f; font-size: 24px; line-height: 1.2; letter-spacing: -.03em; }
 .year small { display: block; font-size: 9px; letter-spacing: .1em; margin-top: 6px; }
 .coverCopy { position: absolute; z-index: 3; left: 36px; bottom: 42px; right: 32px; display: flex; flex-direction: column; gap: 18px; }
 .coverCopy > span { font-size: 11px; }
@@ -26,19 +26,19 @@
 .pinned { margin-top: 36px; padding-top: 26px; border-top: 1px solid #cdd7d1; }
 .pinned .columnLabel { color: #087233; font-size: 12px; }
 .pinned time, .list time { font-size: 12px; color: #64736e; }
-.pinned h3 { display: flex; justify-content: space-between; align-items: start; gap: 24px; margin: 12px 0; font-size: 23px; line-height: 1.3; font-weight: 500; letter-spacing: -.02em; }
+.pinned h3 { display: flex; justify-content: space-between; align-items: start; gap: 24px; margin: 12px 0; font-family: var(--heading-font-family); font-size: 23px; line-height: var(--heading-line-height-sub); font-weight: var(--heading-font-weight); font-style: var(--heading-font-style); letter-spacing: var(--heading-letter-spacing-sub); color: var(--heading-color-dark); }
 .pinned svg { width: 22px; height: 22px; flex-shrink: 0; margin-top: 4px; }
 .pinned a > p { color: #52615d; font-size: 13px; line-height: 1.7; }
 .pinnedLink { display: inline-flex; gap: 16px; margin-top: 20px; font-size: 12px; }
 .listHeading { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; margin-bottom: 25px; }
-.listHeading h3 { font-size: 28px; font-weight: 500; letter-spacing: -.025em; }
+.listHeading h3 { font-family: var(--heading-font-family); font-size: 28px; font-weight: var(--heading-font-weight); font-style: var(--heading-font-style); line-height: var(--heading-line-height-sub); letter-spacing: var(--heading-letter-spacing-sub); color: var(--heading-color-dark); }
 .listHeading > a { font-size: 12px; white-space: nowrap; }
 .listHeading > a span { margin-left: 8px; }
 .list { border-top: 1px solid #bac9c1; }
 .list li { border-bottom: 1px solid #ccd7d0; }
 .list li > a { display: block; padding: 26px 0 30px; }
 .itemTitle { display: flex; justify-content: space-between; gap: 24px; align-items: start; margin-top: 12px; }
-.itemTitle h4 { font-size: clamp(19px, 1.7vw, 24px); line-height: 1.35; font-weight: 400; letter-spacing: -.02em; }
+.itemTitle h4 { font-family: var(--heading-font-family); font-size: clamp(19px, 1.7vw, 24px); line-height: var(--heading-line-height-sub); font-weight: var(--heading-font-weight); font-style: var(--heading-font-style); letter-spacing: var(--heading-letter-spacing-sub); color: var(--heading-color-dark); }
 .itemTitle svg { width: 22px; height: 22px; flex-shrink: 0; margin-top: 4px; transition: transform .35s cubic-bezier(.28,.11,.32,1); }
 .list li a:hover .itemTitle svg, .pinned a:hover h3 svg { transform: translateX(6px); }
 .list li a:hover h4 { color: #087233; }

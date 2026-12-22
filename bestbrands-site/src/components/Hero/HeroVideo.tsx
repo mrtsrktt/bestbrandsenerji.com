@@ -123,24 +123,23 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ readyToPlay = true }) => {
         <div className={styles.bottomScrim} aria-hidden="true" />
       </div>
 
-      {/* Editoryal Sol Alt Tipografi Bloğu (Stellar Management 1:1 Eşleşme) */}
+      {/* Editoryal Sol Alt Tipografi Bloğu */}
       <div className={`${styles.heroEditorial} ${readyToPlay ? styles.isRevealed : ''}`}>
-        <h1 className={styles.heroTitle} aria-label="Türkiye’nin büyüyen sürdürülebilir gücü">
+        <h1
+          className={styles.heroTitle}
+          aria-label="Her şey geleceği görmekle başlar. Doğa için. İnsan için. Yarınların enerjisi için."
+        >
           <span className={styles.heroTitleLineWrap}>
-            <span className={styles.heroTitleLine}>Türkiye’nin</span>
+            <span className={`${styles.heroTitleLine} ${styles.heroTitleLinePrimary}`}>
+              Her şey geleceği görmekle başlar.
+            </span>
           </span>
           <span className={styles.heroTitleLineWrap}>
-            <span className={styles.heroTitleLine}>büyüyen</span>
-          </span>
-          <span className={styles.heroTitleLineWrap}>
-            <span className={styles.heroTitleLine}>
-              sürdürülebilir <i className={styles.heroTitleItalic}>gücü</i>
+            <span className={`${styles.heroTitleLine} ${styles.heroTitleLineItalic}`}>
+              Doğa için. İnsan için. Yarınların enerjisi için.
             </span>
           </span>
         </h1>
-        <p className={styles.heroDescription}>
-          Güneş santrallerinden araç muayene altyapısına, güvenle büyüyen entegre portföy.
-        </p>
       </div>
 
       {/* Autoplay Engellendiğinde Merkezde ~64px Dairesel Oynatma Kontrolü ve Alt Metin */}

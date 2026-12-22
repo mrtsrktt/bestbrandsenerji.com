@@ -56,17 +56,24 @@
 
 /* Main Title & Province */
 .cardMain{display:flex;flex-direction:column;gap:2px}
-.cardTitle{font-size:15.5px;font-weight:600;color:#f8fafc;letter-spacing:-.01em;margin:0;line-height:1.25}
+.cardTitle{font-family:var(--heading-font-family);font-size:15.5px;font-weight:var(--heading-font-weight);font-style:var(--heading-font-style);color:var(--heading-color-light);letter-spacing:var(--heading-letter-spacing-sub);margin:0;line-height:var(--heading-line-height-sub)}
 .cardProvince{font-size:11.5px;color:rgba(200,218,238,.65);margin:0;font-weight:400}
 
-/* Solar Metrics */
-.solarSection{display:flex;flex-direction:column;gap:6px}
-.metricRow{display:flex;align-items:stretch;justify-content:space-between;padding-top:9px;border-top:1px solid rgba(255,255,255,.08);gap:12px}
-.metricCol{flex:1;display:flex;flex-direction:column;gap:2px}
-.metricLabel{font-size:10px;color:rgba(200,218,238,.52);font-weight:450;letter-spacing:.02em}
-.metricValue{font-size:14.5px;font-weight:600;color:#f8fafc;letter-spacing:-.01em}
-.metricDivider{width:1px;background:rgba(255,255,255,.08);margin:2px 0}
-.scopeNote{margin:4px 0 0 0;font-size:10.5px;line-height:1.4;color:rgba(200,220,240,.72);padding-top:6px;border-top:1px dashed rgba(255,255,255,.08)}
+/* Solar Video Preview Card */
+.solarCard{width:316px;padding:8px;gap:8px;background:#071530;backdrop-filter:none;-webkit-backdrop-filter:none}
+.solarVideoWrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#040d21;transform:translateZ(0)}
+.solarVideo{width:100%;height:100%;object-fit:cover;display:block;transform:translateZ(0)}
+.solarClose{position:absolute;top:7px;right:7px;z-index:2;appearance:none;-webkit-appearance:none;width:24px;height:24px;padding:0;margin:0;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(6,20,48,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:rgba(255,255,255,.85);display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .18s ease,background .18s ease,color .18s ease}
+.solarCard:hover .solarClose,.solarClose:focus-visible{opacity:1}
+.solarClose:hover{background:rgba(6,20,48,.92);color:#fff}
+.solarClose:focus-visible{outline:2px solid #00AA3E;outline-offset:1px}
+.solarClose svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.solarCta{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px 14px;border-radius:8px;background:#fff;color:#06184f;font-family:var(--heading-font-family,'General Sans Variable',sans-serif);font-size:13px;font-weight:600;letter-spacing:-.01em;text-decoration:none;transition:background .2s ease,color .2s ease}
+.solarCta:hover{background:#eef4f1;color:#06184f}
+.solarCta:focus-visible{outline:2px solid #00AA3E;outline-offset:2px}
+.solarCta svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .24s cubic-bezier(.22,1,.36,1)}
+.solarCta:hover svg{transform:translateX(3px)}
+@media(hover:none){.solarClose{opacity:1}}
 
 /* Car Section */
 .carSection{display:flex;flex-direction:column;gap:6px}
@@ -93,12 +100,16 @@
   .mapHint{display:none}
   .card{
     width:calc(100vw - 28px);
-    max-width:280px;
+    max-width:296px;
     background:#0b1730;
     backdrop-filter:none;
     -webkit-backdrop-filter:none;
     border:1px solid rgba(255,255,255,.18);
     box-shadow:0 14px 34px rgba(0,0,0,.75), 0 3px 10px rgba(0,0,0,.5);
+  }
+  .solarCard{
+    width:calc(100vw - 28px);
+    max-width:296px;
   }
   .cardPointer{
     background:#0b1730;
@@ -109,12 +120,6 @@
   .cardProvince{
     color:#cbd5e1;
   }
-  .metricValue{
-    color:#fff;
-  }
-  .metricLabel{
-    color:#94a3b8;
-  }
   .statusText{
     color:#fff;
   }
@@ -122,4 +127,15 @@
 
 @media(prefers-reduced-motion:reduce){
   .card,.card.closing{animation:none!important}
+}
+
+/* Keep the animated background still while a clip is in view. */
+.section[data-preview] .space,
+.section[data-preview] .space::after,
+.section[data-preview] .pin::after,
+.section[data-preview] .pin .symbol,
+.section[data-preview] .pin .symbol svg,
+.section[data-preview] .ripple,
+.section[data-preview] .ripple::after {
+  animation-play-state: paused;
 }

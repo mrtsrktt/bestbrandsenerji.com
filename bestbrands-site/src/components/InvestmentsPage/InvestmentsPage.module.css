@@ -1,6 +1,6 @@
 .page {
   color: #06184f;
-  background: #f5f4ef;
+  background: #ffffff;
 }
 
 .heading {
@@ -9,13 +9,82 @@
   background: #06184f;
 }
 
+.solarHero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: clamp(440px, 58svh, 600px);
+  display: flex;
+  align-items: flex-end;
+  padding: calc(var(--header-height, 90px) + 48px) max(24px, 7vw) clamp(44px, 5vw, 68px);
+}
+
+.heroMedia {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.heroImage {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 68% 66%;
+  display: block;
+  transform-origin: 68% 58%;
+  will-change: transform;
+  animation: solarHeroZoom 13.5s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(6, 20, 52, 0.48) 0%,
+      rgba(6, 20, 52, 0.08) 30%,
+      rgba(6, 20, 52, 0) 56%,
+      rgba(6, 20, 52, 0.28) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(6, 20, 52, 0.42) 0%,
+      rgba(6, 20, 52, 0.14) 44%,
+      rgba(6, 20, 52, 0) 72%
+    );
+}
+
+.headingInner {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes solarHeroZoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.035);
+  }
+}
+
 .heading a { color: #b4dabb; }
 .heading h1 {
+  font-family: var(--heading-font-family);
   font-size: clamp(42px, 7vw, 94px);
-  font-weight: 540;
-  letter-spacing: -.06em;
-  line-height: 1;
+  font-weight: var(--heading-font-weight);
+  font-style: var(--heading-font-style);
+  letter-spacing: var(--heading-letter-spacing-display);
+  line-height: var(--heading-line-height-display);
+  color: var(--heading-color-light);
   margin: 18px 0;
+}
+.solarHero h1 {
+  margin: 14px 0 0;
 }
 .heading p { color: #d3dfed; font-size: clamp(17px, 2vw, 24px); }
 
@@ -49,9 +118,9 @@ a.card:hover, a.card:focus-visible { border-color: #12843a; }
 }
 .cardBody { padding: 22px; }
 .cardBody p, .cardBody > span { color: #216742; }
-.cardBody :is(h2, h3) { font-size: clamp(24px, 3vw, 34px); line-height: 1.1; margin: 8px 0 20px; }
+.cardBody :is(h2, h3) { font-family: var(--heading-font-family); font-size: clamp(24px, 3vw, 34px); font-weight: var(--heading-font-weight); font-style: var(--heading-font-style); letter-spacing: var(--heading-letter-spacing-sub); line-height: var(--heading-line-height-sub); color: var(--heading-color-dark); margin: 8px 0 20px; }
 .related { padding: clamp(32px, 6vw, 96px) max(24px, 7vw); border-top: 1px solid #06184f20; }
-.related > h2 { font-size: clamp(28px, 4vw, 52px); line-height: 1.1; margin: 0 0 24px; }
+.related > h2 { font-family: var(--heading-font-family); font-size: clamp(28px, 4vw, 52px); font-weight: var(--heading-font-weight); font-style: var(--heading-font-style); letter-spacing: var(--heading-letter-spacing-display); line-height: var(--heading-line-height-display); color: var(--heading-color-dark); margin: 0 0 24px; }
 .related .grid { padding: 0; }
 .details { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(16px, 1.5vw, 28px); align-items: stretch; }
 .video { border-radius: 12px; object-fit: contain; align-self: stretch; }
@@ -64,12 +133,6 @@ a.card:hover, a.card:focus-visible { border-color: #12843a; }
 .plantMap { display: grid; place-items: center; min-height: 0; margin: 0; padding: clamp(10px, 1.2vw, 22px); border: 1px solid #7490ab35; border-radius: 12px; background: radial-gradient(ellipse at 58% 44%, #173451, #07172f 76%); color: #fff; }
 .plantMap svg { display: block; width: 100%; height: 100%; max-height: 340px; }
 .pinCore { stroke: #e2ffe8; stroke-width: 1.7; filter: drop-shadow(0 2px 5px #061325); }
-.cardCover { position: relative; }
-.miniMap { position: absolute; right: 0; bottom: 0; width: clamp(122px, 47%, 190px); padding: 4px 6px; border: 0; border-top: 1px solid #829ebd; border-left: 1px solid #829ebd; border-radius: 10px 0 0 0; background: radial-gradient(ellipse at 58% 47%, #183354, #061326 83%); box-shadow: -3px -3px 12px #06132550; pointer-events: none; }
-.miniMap svg { height: auto; filter: contrast(1.22) brightness(1.12); }
-.miniPinHalo { fill: #76eda33d; stroke: #82efa9a0; stroke-width: 3; }
-.miniPin { stroke: #e8fff2; stroke-width: 3; filter: drop-shadow(0 3px 4px #031225); }
-.miniPinCenter { fill: #092039; }
 .pinCenter { fill: #e2ffe8; }
 .pinLeader { fill: none; stroke: #c1dccf; stroke-width: 1.4; }
 .pinBadge { fill: #091c35; stroke: #aec7dc; stroke-width: 1; filter: drop-shadow(0 3px 5px #040d1a99); }
@@ -81,6 +144,7 @@ a.card:hover, a.card:focus-visible { border-color: #12843a; }
   to { transform: scale(2.9); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .heroImage { animation: none; }
   .pinWave { animation: none; opacity: .4; }
   .pinWaveDelayed { display: none; }
 }
@@ -91,7 +155,7 @@ a.card:hover, a.card:focus-visible { border-color: #12843a; }
   padding: 0 max(24px, 7vw) clamp(48px, 7vw, 96px);
 }
 .overview > div { border-top: 1px solid #06184f30; padding-top: 24px; }
-.overview h2 { font-size: clamp(24px, 3vw, 40px); line-height: 1.15; margin: 0 0 18px; }
+.overview h2 { font-family: var(--heading-font-family); font-size: clamp(24px, 3vw, 40px); font-weight: var(--heading-font-weight); font-style: var(--heading-font-style); letter-spacing: var(--heading-letter-spacing-display); line-height: var(--heading-line-height-display); color: var(--heading-color-dark); margin: 0 0 18px; }
 .overview p { max-width: 65ch; line-height: 1.65; margin: 0 0 14px; }
 .specs { margin: 0; }
 .specs > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #06184f20; }
@@ -102,4 +166,21 @@ a.card:hover, a.card:focus-visible { border-color: #12843a; }
 }
 @media (max-width: 960px) {
   .details, .overview { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .solarHero {
+    min-height: clamp(360px, 52svh, 460px);
+  }
+  .heroImage {
+    object-position: 76% 58%;
+  }
+  .heroScrim {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(6, 20, 52, 0.56) 0%,
+        rgba(6, 20, 52, 0.16) 36%,
+        rgba(6, 20, 52, 0.72) 100%
+      );
+  }
 }

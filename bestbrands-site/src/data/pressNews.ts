@@ -2,16 +2,17 @@ export interface PressNewsItem {
   id: string;
   slug: string;
   title: string;
-  category: string;
+  category: 'Best Brands Enerji Haberleri' | 'Sürkit Holding Haberleri';
   publishedAt?: string;
   summary: string;
   content: string[];
   image: string;
   imageAlt: string;
-  imageFit?: 'cover' | 'contain';
+  imageFit?: 'cover' | 'contain' | 'poster';
   imagePosition?: string;
   imageCaption?: string;
   featured: boolean;
+  excludeFromHomepageSide?: boolean;
   published: boolean;
   sourceUrl?: string;
   sourceLabel?: string;
@@ -19,9 +20,8 @@ export interface PressNewsItem {
 
 /**
  * Merkezi Basın Odası veri kaynağı.
- * Ana sayfa Basın Odası vitrini, /basin-odasi/ arşivi ve /basin-odasi/:slug/
- * haber detay sayfaları yalnızca bu listeden beslenir.
- * Liste kronolojik olarak yeniden eskiye sıralıdır.
+ * Ana sayfa Basın Odası vitrini ve /basin-odasi/ sayfası (tüm haber detaylarıyla birlikte)
+ * yalnızca bu listeden beslenir. Liste kronolojik olarak yeniden eskiye sıralıdır.
  */
 export const PRESS_NEWS: PressNewsItem[] = [
   {
@@ -42,6 +42,25 @@ export const PRESS_NEWS: PressNewsItem[] = [
     imagePosition: '38% 35%',
     imageCaption: 'Temsili görsel',
     featured: true,
+    published: true,
+  },
+  {
+    id: 'gurcistan-50-mw-ges-on-protokol',
+    slug: 'best-brands-enerji-gurcistanda-50-mwlik-ges-yatirimi-icin-baglayici-on-protokol-imzaladi',
+    title: 'Best Brands Enerji, Gürcistan’da 50 MW’lık GES yatırımı için bağlayıcı ön protokol imzaladı',
+    category: 'Best Brands Enerji Haberleri',
+    publishedAt: 'Kasım 2026',
+    summary:
+      'Şirketimiz, Gürcistan’da 50 MW AC kurulu gücünde güneş enerjisi santrali yatırımını gerçekleştirmek üzere Slov Energy Georgia’nın paylarının tamamının satın alınmasına ilişkin bağlayıcı ön protokol imzalamıştır.',
+    content: [
+      'Şirketimiz, Gürcistan’da 50 MW AC kurulu gücünde güneş enerjisi santrali yatırımını gerçekleştirmek üzere Slov Energy Georgia’nın paylarının tamamının satın alınmasına ilişkin bağlayıcı ön protokol imzalamıştır.',
+    ],
+    image: '/press/2026/11/bestbrands-haber-kapak.webp',
+    imageAlt: 'Best Brands Enerji Gürcistan 50 MW GES yatırımı bağlayıcı ön protokol duyurusu',
+    imageFit: 'cover',
+    imagePosition: '50% 50%',
+    featured: false,
+    excludeFromHomepageSide: true,
     published: true,
   },
   {
@@ -69,7 +88,7 @@ export const PRESS_NEWS: PressNewsItem[] = [
     id: 'np-petrol-baku-halka-arz-sureci',
     slug: 'np-petrolun-bakude-halka-arzi-icin-ilk-imza-atildi',
     title: 'NP Petrol’ün Bakü’de halka arzı için ilk imza atıldı',
-    category: 'Grup Şirketlerinden',
+    category: 'Sürkit Holding Haberleri',
     publishedAt: 'Temmuz 2026',
     summary:
       'NP Petrol’ün Bakü Menkul Kıymetler Borsası’nda halka arzı için BSE ile Listing Advisory Program danışmanlık anlaşması imzalandı. Bu gelişme, Sürkit Holding’in İstanbul ve Bakü sermaye piyasalarındaki büyüme vizyonunun bir parçası.',
@@ -98,6 +117,42 @@ export const PRESS_NEWS: PressNewsItem[] = [
     image: '/press/2026/06/BestEsbi-Arac-Muayene-Istasyonlari.webp',
     imageAlt: 'BESTE ve ESBİ Araç Muayene İstasyonları görseli',
     imageFit: 'cover',
+    featured: false,
+    published: true,
+  },
+  {
+    id: 'surkit-holding-liderlik-vizyonuna-prestijli-takdir',
+    slug: 'surkit-holdingin-liderlik-vizyonuna-prestijli-takdir',
+    title: 'Sürkit Holding’in liderlik vizyonuna prestijli takdir',
+    category: 'Sürkit Holding Haberleri',
+    publishedAt: 'Haziran 2026',
+    summary:
+      'Sürkit Holding Yönetim Kurulu Başkan Vekili ve CEO’su Aziz Hasan Sürkit’in “40 Yaş Altı 40 CEO” listesinde yer alması, Holding’in dinamik yönetim anlayışını ve yeni nesil liderlik vizyonunu yansıtan değerli bir başarı oldu.',
+    content: [
+      'Sürkit Holding Yönetim Kurulu Başkan Vekili ve CEO’su Aziz Hasan Sürkit’in “40 Yaş Altı 40 CEO” listesinde yer alması, Holding’in dinamik yönetim anlayışını ve yeni nesil liderlik vizyonunu yansıtan değerli bir başarı oldu.',
+    ],
+    image: '/press/2026/07/surkit-holding-40-ceo.webp',
+    imageAlt: 'Sürkit Holding Yönetim Kurulu Başkan Vekili ve CEO’su Aziz Hasan Sürkit — 40 Yaş Altı 40 CEO Listesi',
+    imageFit: 'poster',
+    featured: false,
+    published: true,
+  },
+  {
+    id: 'bizim-qida-terakki-madalyasi',
+    slug: 'azerbaycan-cumhurbaskanligindan-bizim-qidaya-terakki-madalyasi',
+    title: 'Azerbaycan Cumhurbaşkanlığı’ndan Bizim Qida’ya Terakki Madalyası',
+    category: 'Sürkit Holding Haberleri',
+    publishedAt: 'Mayıs 2026',
+    summary:
+      'Bizim Qida MMC, 30 yılı aşan tecrübesi, yatırımları ve istihdama sağladığı katkılarla Azerbaycan’da devlet düzeyinde takdir gördü ve Genel Müdürü Vaqif Aliyev “Terakki” madalyasına layık görüldü.',
+    content: [
+      'Bizim Qida MMC, 30 yılı aşan tecrübesi, yatırımları ve istihdama sağladığı katkılarla Azerbaycan’da devlet düzeyinde takdir gördü.',
+      'Bu takdirin bir yansıması olarak, Bizim Qida MMC Genel Müdürü Vaqif Aliyev’in “Terakki” madalyasına layık görülmesi, şirketin uzun yıllara dayanan emeğinin ve ülke ekonomisine sunduğu değerin önemli bir göstergesi oldu.',
+    ],
+    image: '/press/2026/05/bizim-qida-terakki-madalyasi.webp',
+    imageAlt: 'Bizim Qida MMC tesis binası',
+    imageFit: 'cover',
+    imagePosition: '50% 42%',
     featured: false,
     published: true,
   },
@@ -139,6 +194,25 @@ export const PRESS_NEWS: PressNewsItem[] = [
     featured: false,
     published: true,
   },
+  {
+    id: 'saydam-kaya-tuzu-fabrikasi-acilis',
+    slug: 'saydam-kaya-tuzu-fabrikasi-igdir-osbde-faaliyete-gecti',
+    title: 'Saydam Kaya Tuzu Fabrikası Iğdır OSB’de faaliyete geçti',
+    category: 'Sürkit Holding Haberleri',
+    publishedAt: 'Kasım 2022',
+    summary:
+      'Iğdır Organize Sanayi Bölgesi’nde kurulan Saydam Kaya Tuzu Fabrikası, çok sayıda davetlinin katıldığı resmi törenle faaliyete geçti.',
+    content: [
+      'Iğdır Organize Sanayi Bölgesi’nde kurulan Saydam Kaya Tuzu Fabrikası, çok sayıda davetlinin katıldığı resmi törenle faaliyete geçti.',
+      'Açılış programı, tesisin üretim yolculuğunun başlangıcını katılımcılarla paylaşan ve grup açısından anlam taşıyan özel bir tören oldu.',
+    ],
+    image: '/press/2026/07/saydam-kaya-tuzu-acilis.webp',
+    imageAlt: 'Iğdır Organize Sanayi Bölgesi Saydam Kaya Tuzu Fabrikası açılış töreni',
+    imageFit: 'cover',
+    imagePosition: '50% 62%',
+    featured: false,
+    published: true,
+  },
 ];
 
 export function getPublishedPressNews(): PressNewsItem[] {
@@ -150,7 +224,7 @@ export function getPressNewsBySlug(slug: string): PressNewsItem | undefined {
 }
 
 export function getPressDetailUrl(slug: string): string {
-  return `/basin-odasi/${slug}/`;
+  return `/basin-odasi/#${slug}`;
 }
 
 export function getHomepagePressSelection(): {
@@ -159,12 +233,8 @@ export function getHomepagePressSelection(): {
 } {
   const published = getPublishedPressNews();
   const featured = published.find((item) => item.featured) ?? published[0];
-  const recent = published.filter((item) => item.id !== featured.id).slice(0, 3);
+  const recent = published
+    .filter((item) => item.id !== featured.id && !item.excludeFromHomepageSide)
+    .slice(0, 3);
   return { featured, recent };
-}
-
-export function getRelatedPressNews(currentSlug: string, limit = 3): PressNewsItem[] {
-  return getPublishedPressNews()
-    .filter((item) => item.slug !== currentSlug)
-    .slice(0, limit);
 }

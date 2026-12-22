@@ -18,6 +18,7 @@ const types = {
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
   '.pdf': 'application/pdf',
 };
 
@@ -37,12 +38,6 @@ const VALID_SPA_ROUTES = new Set([
   '/yatirimlarimiz/tatvan-ges',
   '/yatirimlarimiz/tercan-ges',
   '/basin-odasi',
-  '/basin-odasi/gurcistandaki-50-mwlik-ges-yatirimi-bunyemize-katildi',
-  '/basin-odasi/surkit-holding-kayitli-sermaye-sistemine-gecis-basvurusu',
-  '/basin-odasi/np-petrolun-bakude-halka-arzi-icin-ilk-imza-atildi',
-  '/basin-odasi/arac-muayene-hizmetlerinde-yeni-is-birligi',
-  '/basin-odasi/ilk-genel-kurul-toplantisi-gerceklestirildi',
-  '/basin-odasi/borsa-istanbulda-gong-best-brands-enerji-icin-caldi',
   '/iletisim',
   '/yatirimci-iliskileri',
   '/mali-tablolar-faaliyet-raporlari',
@@ -68,6 +63,15 @@ const VALID_SPA_ROUTES = new Set([
   '/net-kurumsal-gayrimenkul-degerleme-ve-danismanlik-a-s-tarafindan-hazirlanan-degerleme-raporlari',
 ]);
 
+const LEGACY_PRESS_SLUGS = new Set([
+  'gurcistandaki-50-mwlik-ges-yatirimi-bunyemize-katildi',
+  'surkit-holding-kayitli-sermaye-sistemine-gecis-basvurusu',
+  'np-petrolun-bakude-halka-arzi-icin-ilk-imza-atildi',
+  'arac-muayene-hizmetlerinde-yeni-is-birligi',
+  'ilk-genel-kurul-toplantisi-gerceklestirildi',
+  'borsa-istanbulda-gong-best-brands-enerji-icin-caldi',
+]);
+
 createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -83,6 +87,14 @@ createServer(async (req, res) => {
       res.writeHead(301, { Location: '/yatirimlarimiz/tercan-ges/' });
       res.end();
       return;
+    }
+    if (normalizedRoute.startsWith('/basin-odasi/')) {
+      const pressSlug = normalizedRoute.slice('/basin-odasi/'.length);
+      if (LEGACY_PRESS_SLUGS.has(pressSlug)) {
+        res.writeHead(301, { Location: `/basin-odasi/#${pressSlug}` });
+        res.end();
+        return;
+      }
     }
 
     let path = resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);

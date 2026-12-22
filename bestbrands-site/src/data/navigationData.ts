@@ -72,20 +72,6 @@ export const corporateData: CorporatePanelData = {
       description: 'Deneyimli ve yetkin kurumsal yönetim kadromuz',
       isExternal: false,
     },
-    {
-      id: 'degerlerimiz',
-      label: 'Değerlerimiz',
-      url: '/kurumsal/#degerlerimiz',
-      description: 'Şeffaflık, çevreye saygı ve kurumsal ilkelerimiz',
-      isExternal: false,
-    },
-    {
-      id: 'surdurulebilirlik',
-      label: 'Sürdürülebilirlik',
-      url: '/kurumsal/#surdurulebilirlik',
-      description: 'Geleceğe saygılı ve çevreye duyarlı temiz enerji üretimi',
-      isExternal: false,
-    },
   ],
   featureCard: {
     tag: 'Kurumsal Vizyon',

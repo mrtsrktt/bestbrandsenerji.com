@@ -1,15 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-12.10 -5.60 200.00 200.00" width="200" height="200">
   <defs>
-    <!-- Best Brands Kurumsal Gradyan (Pantone 7743 C -> Pantone 368 C) -->
-    <linearGradient id="bb-brand-grad" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#41693D" />
-      <stop offset="50%" stop-color="#558C30" />
-      <stop offset="100%" stop-color="#76BD22" />
-    </linearGradient>
-    <linearGradient id="bb-emblem-grad" x1="10%" y1="90%" x2="90%" y2="10%">
-      <stop offset="0%" stop-color="#3D6639" />
-      <stop offset="45%" stop-color="#558C30" />
-      <stop offset="100%" stop-color="#76BD22" />
+    <!-- Best Brands Resmi Kurumsal Gradyan (V4-NY_BestBrand-Logo.pdf Sh0 — Pantone 368 C -> Pantone 7743 C) -->
+    <linearGradient id="bb-emblem-grad" gradientUnits="userSpaceOnUse" x1="150.94" y1="40.12" x2="-10.72" y2="142.66">
+      <stop offset="0%" stop-color="#71bf43" />
+      <stop offset="15%" stop-color="#61a345" />
+      <stop offset="30%" stop-color="#569145" />
+      <stop offset="50%" stop-color="#497d44" />
+      <stop offset="70%" stop-color="#417042" />
+      <stop offset="100%" stop-color="#3b6841" />
     </linearGradient>
   </defs>
   <g id="favicon-emblem" fill="url(#bb-emblem-grad)" fill-rule="evenodd">

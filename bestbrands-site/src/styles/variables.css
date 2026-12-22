@@ -15,7 +15,7 @@
 
   /* Nötr Tonlar */
   --color-white: #ffffff;
-  --color-off-white: #f7f9f7;
+  --color-off-white: #ffffff;
   --color-surface-soft: #f0f4f1;
   --color-border-subtle: rgba(0, 0, 0, 0.08);
   --color-border-green: rgba(255, 255, 255, 0.22);
@@ -31,10 +31,20 @@
   --container-padding: 56px;
   --container-padding-mobile: 20px;
 
-  /* Tipografi - Stellar Management 1:1 */
+  /* Tipografi */
   --font-family-base: 'General Sans Variable', Arial, sans-serif;
   --font-default: 'General Sans Variable', Arial, sans-serif;
-  --font-italic: 'Playfair Display', serif;
+
+  /* Merkezi Kurumsal Başlık Tipografi Standardı */
+  --heading-font-family: var(--font-default);
+  --heading-font-weight: 520;
+  --heading-font-style: normal;
+  --heading-letter-spacing-display: -0.065em;
+  --heading-line-height-display: 0.99;
+  --heading-letter-spacing-sub: -0.03em;
+  --heading-line-height-sub: 1.2;
+  --heading-color-light: #ffffff;
+  --heading-color-dark: #06184f;
   
   /* Geçişler */
   --transition-fast: 180ms ease;

@@ -14,6 +14,66 @@
       "source": "/yatirimlarimiz/calkisla-ispir-ges/",
       "destination": "/yatirimlarimiz/tercan-ges/",
       "permanent": true
+    },
+    {
+      "source": "/basin-odasi/gurcistandaki-50-mwlik-ges-yatirimi-bunyemize-katildi",
+      "destination": "/basin-odasi/#gurcistandaki-50-mwlik-ges-yatirimi-bunyemize-katildi",
+      "permanent": true
+    },
+    {
+      "source": "/basin-odasi/gurcistandaki-50-mwlik-ges-yatirimi-bunyemize-katildi/",
+      "destination": "/basin-odasi/#gurcistandaki-50-mwlik-ges-yatirimi-bunyemize-katildi",
+      "permanent": true
+    },
+    {
+      "source": "/basin-odasi/surkit-holding-kayitli-sermaye-sistemine-gecis-basvurusu",
+      "destination": "/basin-odasi/#surkit-holding-kayitli-sermaye-sistemine-gecis-basvurusu",
+      "permanent": true
+    },
+    {
+      "source": "/basin-odasi/surkit-holding-kayitli-sermaye-sistemine-gecis-basvurusu/",
+      "destination": "/basin-odasi/#surkit-holding-kayitli-sermaye-sistemine-gecis-basvurusu",
+      "permanent": true
+    },
+    {
+      "source": "/basin-odasi/np-petrolun-bakude-halka-arzi-icin-ilk-imza-atildi",
+      "destination": "/basin-odasi/#np-petrolun-bakude-halka-arzi-icin-ilk-imza-atildi",
+      "permanent": true
+    },
+    {
+      "source": "/basin-odasi/np-petrolun-bakude-halka-arzi-icin-ilk-imza-atildi/",
+      "destination": "/basin-odasi/#np-petrolun-bakude-halka-arzi-icin-ilk-imza-atildi",
+      "permanent": true
+    },
+    {
+      "source": "/basin-odasi/arac-muayene-hizmetlerinde-yeni-is-birligi",
+      "destination": "/basin-odasi/#arac-muayene-hizmetlerinde-yeni-is-birligi",
+      "permanent": true
+    },
+    {
+      "source": "/basin-odasi/arac-muayene-hizmetlerinde-yeni-is-birligi/",
+      "destination": "/basin-odasi/#arac-muayene-hizmetlerinde-yeni-is-birligi",
+      "permanent": true
+    },
+    {
+      "source": "/basin-odasi/ilk-genel-kurul-toplantisi-gerceklestirildi",
+      "destination": "/basin-odasi/#ilk-genel-kurul-toplantisi-gerceklestirildi",
+      "permanent": true
+    },
+    {
+      "source": "/basin-odasi/ilk-genel-kurul-toplantisi-gerceklestirildi/",
+      "destination": "/basin-odasi/#ilk-genel-kurul-toplantisi-gerceklestirildi",
+      "permanent": true
+    },
+    {
+      "source": "/basin-odasi/borsa-istanbulda-gong-best-brands-enerji-icin-caldi",
+      "destination": "/basin-odasi/#borsa-istanbulda-gong-best-brands-enerji-icin-caldi",
+      "permanent": true
+    },
+    {
+      "source": "/basin-odasi/borsa-istanbulda-gong-best-brands-enerji-icin-caldi/",
+      "destination": "/basin-odasi/#borsa-istanbulda-gong-best-brands-enerji-icin-caldi",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -41,18 +101,6 @@
     { "source": "/yatirimlarimiz/tercan-ges/", "destination": "/index.html" },
     { "source": "/basin-odasi", "destination": "/index.html" },
     { "source": "/basin-odasi/", "destination": "/index.html" },
-    { "source": "/basin-odasi/gurcistandaki-50-mwlik-ges-yatirimi-bunyemize-katildi", "destination": "/index.html" },
-    { "source": "/basin-odasi/gurcistandaki-50-mwlik-ges-yatirimi-bunyemize-katildi/", "destination": "/index.html" },
-    { "source": "/basin-odasi/surkit-holding-kayitli-sermaye-sistemine-gecis-basvurusu", "destination": "/index.html" },
-    { "source": "/basin-odasi/surkit-holding-kayitli-sermaye-sistemine-gecis-basvurusu/", "destination": "/index.html" },
-    { "source": "/basin-odasi/np-petrolun-bakude-halka-arzi-icin-ilk-imza-atildi", "destination": "/index.html" },
-    { "source": "/basin-odasi/np-petrolun-bakude-halka-arzi-icin-ilk-imza-atildi/", "destination": "/index.html" },
-    { "source": "/basin-odasi/arac-muayene-hizmetlerinde-yeni-is-birligi", "destination": "/index.html" },
-    { "source": "/basin-odasi/arac-muayene-hizmetlerinde-yeni-is-birligi/", "destination": "/index.html" },
-    { "source": "/basin-odasi/ilk-genel-kurul-toplantisi-gerceklestirildi", "destination": "/index.html" },
-    { "source": "/basin-odasi/ilk-genel-kurul-toplantisi-gerceklestirildi/", "destination": "/index.html" },
-    { "source": "/basin-odasi/borsa-istanbulda-gong-best-brands-enerji-icin-caldi", "destination": "/index.html" },
-    { "source": "/basin-odasi/borsa-istanbulda-gong-best-brands-enerji-icin-caldi/", "destination": "/index.html" },
     { "source": "/iletisim", "destination": "/index.html" },
     { "source": "/iletisim/", "destination": "/index.html" },
     { "source": "/yatirimci-iliskileri", "destination": "/index.html" },

@@ -38,9 +38,6 @@ const LegalPage = lazy(() =>
 const PressArchivePage = lazy(() =>
   import('./components/PressPage/PressArchivePage').then((m) => ({ default: m.PressArchivePage })),
 );
-const PressDetailPage = lazy(() =>
-  import('./components/PressPage/PressDetailPage').then((m) => ({ default: m.PressDetailPage })),
-);
 const ContactPage = lazy(() =>
   import('./components/ContactPage/ContactPage').then((m) => ({ default: m.ContactPage })),
 );
@@ -136,7 +133,7 @@ export const App: React.FC = () => {
         ) : isPressArchivePage ? (
           <PressArchivePage />
         ) : isPressDetailPage && pressDetailSlug ? (
-          <PressDetailPage slug={pressDetailSlug} />
+          <PressArchivePage initialSlug={pressDetailSlug} />
         ) : isContactPage ? (
           <ContactPage />
         ) : isInvestorArchivePage ? (

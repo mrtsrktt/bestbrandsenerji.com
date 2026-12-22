@@ -6,11 +6,28 @@ import { siteConfig } from '../../config/siteConfig';
 import { MegaMenu } from './MegaMenu';
 import { MobileMenu } from './MobileMenu';
 import { lockScroll, unlockScroll, resetScrollLock } from '../../utils/scrollLock';
+import {
+  formatSignedStockAmount,
+  formatStockAmount,
+  useStockQuote,
+} from '../../hooks/useStockQuote';
 
 export const Header: React.FC = () => {
   const [activePanel, setActivePanel] = useState<MenuPanelId | null>(null);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isOnLightSection, setIsOnLightSection] = useState(false);
+  const stockData = useStockQuote();
+  const stockQuote = stockData.quote;
+  const stockDirection = stockQuote
+    ? stockQuote.change > 0
+      ? 'up'
+      : stockQuote.change < 0
+        ? 'down'
+        : 'flat'
+    : 'flat';
+  const stockTitle = stockQuote
+    ? `BIST: BESTE · ${formatStockAmount(stockQuote.price)} TL · ${formatSignedStockAmount(stockQuote.change)} TL (${formatSignedStockAmount(stockQuote.changePercent)}%) · Yahoo Finance (15 dk gecikmeli)`
+    : 'BIST: BESTE canlı hisse bilgisi';
 
   useEffect(() => {
     let frame: number | null = null;
@@ -28,6 +45,7 @@ export const Header: React.FC = () => {
     const observer = new MutationObserver(schedule);
     observer.observe(document.body, {
       attributes: true,
+      childList: true,
       subtree: true,
       attributeFilter: ['data-header-theme'],
     });
@@ -160,7 +178,7 @@ export const Header: React.FC = () => {
   // Mobil menü açıkken masaüstü genişliğine geçildiğinde menü durumunu ve scroll kilidini temizle
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 961) {
+      if (window.innerWidth >= 1025) {
         setIsMobileOpen(false);
         unlockScroll();
       }
@@ -269,47 +287,101 @@ export const Header: React.FC = () => {
           })}
         </nav>
 
-        {/* Mobil Hamburger Butonu */}
-        <button
-          ref={hamburgerButtonRef}
-          type="button"
-          className={styles.mobileMenuToggle}
-          aria-label={isMobileOpen ? 'Menüyü Kapat' : 'Menüyü Aç'}
-          aria-expanded={isMobileOpen}
-          aria-controls="mobile-navigation-drawer"
-          onClick={() => setIsMobileOpen((prev) => !prev)}
-        >
-          {isMobileOpen ? (
+        {/* Canlı BIST: BESTE Hisse Göstergesi */}
+        <div className={styles.rightActions}>
+          <a
+            href={stockQuote?.sourceUrl ?? 'https://finance.yahoo.com/quote/BESTE.IS/'}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.stockWidget}
+            title={stockTitle}
+            aria-label={stockTitle}
+          >
             <svg
-              className={styles.hamburgerIcon}
+              className={styles.stockIcon}
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.2"
+              strokeWidth="1.9"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
             >
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
+              <path d="m3 17 6-6 4 4 8-10M15 5h6v6" />
             </svg>
-          ) : (
-            <svg
-              className={styles.hamburgerIcon}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="3" y1="12" x2="21" y2="12"></line>
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
-          )}
-        </button>
+            <span className={styles.stockSymbol}>
+              <span className={styles.stockExchange}>BIST: </span>BESTE
+            </span>
+            {stockQuote ? (
+              <>
+                <span className={styles.stockPrice}>
+                  {formatStockAmount(stockQuote.price)} <span className={styles.stockCurrency}>TL</span>
+                </span>
+                <span className={styles.stockDivider} aria-hidden="true" />
+                <span
+                  className={`${styles.stockChange} ${
+                    stockDirection === 'up'
+                      ? styles.stockUp
+                      : stockDirection === 'down'
+                        ? styles.stockDown
+                        : styles.stockFlat
+                  }`}
+                >
+                  <span>{formatSignedStockAmount(stockQuote.changePercent)}%</span>
+                  <span className={styles.stockTriangle} aria-hidden="true">
+                    {stockDirection === 'up' ? '▲' : stockDirection === 'down' ? '▼' : '—'}
+                  </span>
+                </span>
+              </>
+            ) : (
+              <span className={styles.stockLoading}>
+                {stockData.status === 'loading' ? '—' : '—'}
+              </span>
+            )}
+          </a>
+
+          {/* Mobil Hamburger Butonu */}
+          <button
+            ref={hamburgerButtonRef}
+            type="button"
+            className={styles.mobileMenuToggle}
+            aria-label={isMobileOpen ? 'Menüyü Kapat' : 'Menüyü Aç'}
+            aria-expanded={isMobileOpen}
+            aria-controls="mobile-navigation-drawer"
+            onClick={() => setIsMobileOpen((prev) => !prev)}
+          >
+            {isMobileOpen ? (
+              <svg
+                className={styles.hamburgerIcon}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            ) : (
+              <svg
+                className={styles.hamburgerIcon}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Masaüstü Mega Menü Paneli */}

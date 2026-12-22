@@ -41,7 +41,7 @@
   display: none;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .headerBg {
     display: block;
     transform: translateY(-100%);
@@ -58,16 +58,16 @@
   z-index: 10;
   width: 100%;
   height: 100%;
-  padding: 0 clamp(32px, 2.5vw, 48px);
-  display: grid;
-  grid-template-columns: repeat(16, 1fr);
-  gap: 0 18px;
+  padding: 0 clamp(24px, 2.5vw, 48px);
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: clamp(16px, 2vw, 32px);
 }
 
-/* Logo Alanı - 1-6. Sütunlar Arası */
+/* Logo Alanı */
 .logoLink {
-  grid-column: 1 / 7;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   position: relative;
@@ -79,23 +79,24 @@
 }
 
 .logoImage {
-  width: 164px;
+  width: clamp(134px, 11.4vw, 164px);
   height: auto;
   max-height: 64px;
   object-fit: contain;
   display: block;
 }
 
-/* Masaüstü Navigasyon Listesi - 7. Sütundan Başlar (Kurumsal tam 7. sütuna oturur) */
+/* Masaüstü Navigasyon Listesi */
 .desktopNavList {
-  grid-column: 7 / -1;
   display: flex;
   align-items: center;
-  gap: 32px;
+  justify-content: center;
+  gap: clamp(14px, 1.8vw, 30px);
   height: 100%;
   list-style: none;
   margin: 0;
   padding: 0;
+  min-width: 0;
 }
 
 .navItem {
@@ -103,6 +104,7 @@
   height: 100%;
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 /* Menü Butonu (Kurumsal, Yatırımlarımız, Yatırımcı İlişkileri) */
@@ -110,12 +112,13 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   padding: 8px 0;
   font-family: var(--font-default);
-  font-size: 0.9375rem;
+  font-size: clamp(0.84rem, 0.94vw, 0.9375rem);
   font-weight: 500;
   letter-spacing: -0.01em;
+  white-space: nowrap;
   color: var(--color-white);
   background: transparent;
   border: none;
@@ -222,9 +225,10 @@
   display: inline-flex;
   align-items: center;
   padding: 12px 0;
-  font-size: 0.9375rem;
+  font-size: clamp(0.84rem, 0.94vw, 0.9375rem);
   font-weight: 500;
   letter-spacing: -0.01em;
+  white-space: nowrap;
   color: var(--menu-text-primary);
   text-decoration: none;
   transition: color var(--transition-fast);
@@ -261,6 +265,158 @@
   outline-offset: 4px;
 }
 
+/* Sağ Alan: Canlı Hisse Göstergesi ve Mobil Menü Tetikleyicisi */
+.rightActions {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stockWidget {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background-color: rgba(6, 24, 79, 0.34);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-family: var(--font-default);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease;
+}
+
+.stockWidget:hover {
+  background-color: rgba(6, 24, 79, 0.56);
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+.stockWidget:focus-visible {
+  outline: 2px solid var(--brand-green);
+  outline-offset: 3px;
+}
+
+.stockIcon {
+  width: 15px;
+  height: 15px;
+  color: #d6be76;
+  flex-shrink: 0;
+}
+
+.stockSymbol {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.stockExchange {
+  font-weight: 500;
+  opacity: 0.72;
+}
+
+.stockPrice {
+  font-weight: 600;
+}
+
+.stockCurrency {
+  font-size: 0.72rem;
+  font-weight: 500;
+  opacity: 0.86;
+}
+
+.stockDivider {
+  width: 1px;
+  height: 13px;
+  background-color: rgba(255, 255, 255, 0.32);
+  flex-shrink: 0;
+}
+
+.stockChange {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.stockTriangle {
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.stockUp {
+  color: #6ce3a8;
+}
+
+.stockDown {
+  color: #ff9a9a;
+}
+
+.stockFlat {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.stockLoading {
+  opacity: 0.65;
+}
+
+/* Açık Zemin Üzerinde (Beyaz Header) Canlı Hisse Stili */
+.onLightSection .stockWidget {
+  background-color: rgba(6, 24, 79, 0.035);
+  border-color: rgba(6, 24, 79, 0.14);
+  color: #06184f;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.onLightSection .stockWidget:hover {
+  background-color: rgba(6, 24, 79, 0.07);
+  border-color: rgba(6, 24, 79, 0.28);
+}
+
+.onLightSection .stockIcon {
+  color: #9e8233;
+}
+
+.onLightSection .stockDivider {
+  background-color: rgba(6, 24, 79, 0.22);
+}
+
+.onLightSection .stockUp {
+  color: #0d8548;
+}
+
+.onLightSection .stockDown {
+  color: #c62828;
+}
+
+.onLightSection .stockFlat {
+  color: rgba(6, 24, 79, 0.65);
+}
+
+/* Orta Masaüstü: BIST: ön ekini gizleyerek tek satır ferahlığını koru */
+@media (max-width: 1260px) {
+  .stockExchange {
+    display: none;
+  }
+
+  .stockWidget {
+    padding: 7px 11px;
+    gap: 6px;
+    font-size: 0.78rem;
+  }
+}
+
 /* Mobil Hamburger Butonu */
 .mobileMenuToggle {
   display: none;
@@ -290,7 +446,7 @@
 }
 
 /* Tablet & Mobil Breakpoint */
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .headerWrapper {
     height: var(--header-height-mobile);
   }
@@ -311,5 +467,35 @@
 
   .logoImage {
     width: 120px;
+  }
+
+  .stockWidget {
+    padding: 7px 10px;
+    font-size: 0.75rem;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 420px) {
+  .rightActions {
+    gap: 8px;
+  }
+
+  .logoImage {
+    width: 104px;
+  }
+
+  .stockWidget {
+    padding: 6px 8px;
+    font-size: 0.69rem;
+    gap: 5px;
+  }
+
+  .stockIcon {
+    display: none;
+  }
+
+  .stockDivider {
+    height: 11px;
   }
 }

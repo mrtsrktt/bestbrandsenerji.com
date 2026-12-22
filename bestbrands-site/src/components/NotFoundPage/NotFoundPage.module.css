@@ -67,27 +67,28 @@
 
 .title {
   margin: 0;
-  color: #ffffff;
+  font-family: var(--heading-font-family);
+  font-weight: var(--heading-font-weight);
+  font-style: var(--heading-font-style);
+  line-height: var(--heading-line-height-display);
+  letter-spacing: var(--heading-letter-spacing-display);
+  color: var(--heading-color-light);
 }
 
-.titleSans {
+.titleSans,
+.titleSerif {
   display: block;
-  font-family: 'General Sans Variable', sans-serif;
-  font-weight: 700;
+  font-family: inherit;
+  font-style: inherit;
+  font-weight: inherit;
   font-size: clamp(3rem, 6.7vw, 6.5rem);
-  line-height: 0.96;
-  letter-spacing: -0.028em;
+  line-height: inherit;
+  letter-spacing: inherit;
+  color: inherit;
 }
 
 .titleSerif {
-  display: block;
-  font-family: 'Playfair Display', Georgia, serif;
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(3.15rem, 7.1vw, 6.9rem);
-  line-height: 1.02;
-  letter-spacing: -0.012em;
-  margin-top: 0.02em;
+  margin-top: 0.04em;
 }
 
 .description {
@@ -275,7 +276,7 @@
   }
 
   .titleSerif {
-    font-size: clamp(3rem, 13.8vw, 3.8rem);
+    font-size: clamp(2.85rem, 13vw, 3.6rem);
   }
 
   .description {

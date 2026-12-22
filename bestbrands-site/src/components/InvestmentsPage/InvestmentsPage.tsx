@@ -7,16 +7,16 @@ const solarCategory = 'gunes-enerjisi-santralleri';
 const inspectionCategory = 'arac-muayene-istasyonlari';
 const mediaPath = '/assets/ges/';
 
-function PlantLocation({ plant, compact = false }: { plant: SolarPlant; compact?: boolean }) {
+function PlantLocation({ plant }: { plant: SolarPlant }) {
   const x = 18 + (plant.lon - 25.5) * 32;
   const y = 12 + (42.4 - plant.lat) * 41;
   const labelOnLeft = x > 475;
   const labelWidth = plant.name.length * 10 + 24;
   const labelX = labelOnLeft ? -46 - labelWidth : 46;
-  const mapId = `plant-map-${compact ? 'card' : 'detail'}-${plant.id}`;
+  const mapId = `plant-map-detail-${plant.id}`;
 
   return (
-    <figure className={compact ? `${styles.plantMap} ${styles.miniMap}` : styles.plantMap} aria-hidden={compact || undefined} aria-label={`${plant.name} tesisinin Türkiye haritasındaki konumu`}>
+    <figure className={styles.plantMap} aria-label={`${plant.name} tesisinin Türkiye haritasındaki konumu`}>
       <svg viewBox="0 0 660 290" aria-hidden="true">
         <defs>
           <linearGradient id={`${mapId}-pin`} x1="0" x2="0" y1="0" y2="1">
@@ -30,13 +30,6 @@ function PlantLocation({ plant, compact = false }: { plant: SolarPlant; compact?
         <image href={`${mediaPath}turkey-outline.svg`} width="660" height="290" />
         <image href={`${mediaPath}turkey-terrain.webp`} width="660" height="290" mask={`url(#${mapId}-land)`} opacity=".85" />
         <g transform={`translate(${x} ${y})`}>
-          {compact ? (
-            <>
-              <circle className={styles.miniPinHalo} r="26" />
-              <path className={styles.miniPin} fill={`url(#${mapId}-pin)`} d="M0 1C-5-7-19-17-19-29a19 19 0 0 1 38 0C19-17 5-7 0 1Z" />
-              <circle className={styles.miniPinCenter} cy="-29" r="6" />
-            </>
-          ) : <>
           <circle className={styles.pinWave} r="11" />
           <circle className={`${styles.pinWave} ${styles.pinWaveDelayed}`} r="11" />
           <path className={styles.pinLeader} d={`M 0 -4 l ${labelOnLeft ? -28 : 28} -25 h ${labelOnLeft ? -18 : 18}`} />
@@ -44,7 +37,6 @@ function PlantLocation({ plant, compact = false }: { plant: SolarPlant; compact?
           <text className={styles.pinLabel} x={labelX + labelWidth / 2} y="-29" textAnchor="middle" dominantBaseline="central">{plant.name}</text>
           <path className={styles.pinCore} fill={`url(#${mapId}-pin)`} d="M0 1C-3 -4 -11 -10 -11 -17a11 11 0 1 1 22 0C11 -10 3 -4 0 1Z" />
           <circle className={styles.pinCenter} cy="-17" r="3.5" />
-          </>}
         </g>
       </svg>
     </figure>
@@ -54,10 +46,7 @@ function PlantLocation({ plant, compact = false }: { plant: SolarPlant; compact?
 function SolarPlantCard({ plant, heading: Heading }: { plant: SolarPlant; heading: 'h2' | 'h3' }) {
   return (
     <a className={styles.card} href={`${portfolioPath}${plant.id}/`}>
-      <div className={styles.cardCover}>
-        <img src={`${mediaPath}${plant.mediaBase}.webp`} alt="" width="960" height="540" loading="lazy" />
-        <PlantLocation plant={plant} compact />
-      </div>
+      <img src={`${mediaPath}${plant.mediaBase}.webp`} alt="" width="960" height="540" loading="lazy" />
       <div className={styles.cardBody}>
         <p>{plant.province}</p>
         <Heading>{plant.name}</Heading>
@@ -169,12 +158,28 @@ export function InvestmentsPage({ slug }: { slug?: string }) {
     );
   }
 
+  const isSolarArchive = slug === solarCategory;
+
   return (
     <main id="main-content" className={styles.page}>
-      <header className={styles.heading}>
-        {slug && <a href={portfolioPath}>← Tüm yatırımlarımız</a>}
-        <h1>{title}</h1>
-        {!slug && <p>Güneş enerjisi ve araç muayene yatırımlarımız</p>}
+      <header className={isSolarArchive ? `${styles.heading} ${styles.solarHero}` : styles.heading}>
+        {isSolarArchive && (
+          <div className={styles.heroMedia} aria-hidden="true">
+            <img
+              src="/assets/corporate/hero.webp"
+              alt=""
+              className={styles.heroImage}
+              fetchPriority="high"
+              decoding="async"
+            />
+            <div className={styles.heroScrim} />
+          </div>
+        )}
+        <div className={styles.headingInner}>
+          {slug && <a href={portfolioPath}>← Tüm yatırımlarımız</a>}
+          <h1>{title}</h1>
+          {!slug && <p>Güneş enerjisi ve araç muayene yatırımlarımız</p>}
+        </div>
       </header>
       <div className={styles.grid} data-header-theme="dark">
         {showSolar && solarPlants.map((item) => (

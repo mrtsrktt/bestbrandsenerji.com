@@ -1,15 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 469.20 188.81" width="469.20" height="188.81">
   <defs>
-    <!-- Best Brands Kurumsal Gradyan (Pantone 7743 C -> Pantone 368 C) -->
-    <linearGradient id="bb-brand-grad" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#41693D" />
-      <stop offset="50%" stop-color="#558C30" />
-      <stop offset="100%" stop-color="#76BD22" />
+    <!-- Best Brands Resmi Kurumsal Gradyan (V4-NY_BestBrand-Logo.pdf Sh0 — Pantone 368 C -> Pantone 7743 C) -->
+    <linearGradient id="bb-brand-grad" gradientUnits="userSpaceOnUse" x1="255.72" y1="41.74" x2="95.80" y2="122.15">
+      <stop offset="0%" stop-color="#71bf43" />
+      <stop offset="15%" stop-color="#61a345" />
+      <stop offset="30%" stop-color="#569145" />
+      <stop offset="50%" stop-color="#497d44" />
+      <stop offset="70%" stop-color="#417042" />
+      <stop offset="100%" stop-color="#3b6841" />
     </linearGradient>
-    <linearGradient id="bb-emblem-grad" x1="10%" y1="90%" x2="90%" y2="10%">
-      <stop offset="0%" stop-color="#3D6639" />
-      <stop offset="45%" stop-color="#558C30" />
-      <stop offset="100%" stop-color="#76BD22" />
+    <linearGradient id="bb-emblem-grad" gradientUnits="userSpaceOnUse" x1="444.32" y1="40.12" x2="282.67" y2="142.66">
+      <stop offset="0%" stop-color="#71bf43" />
+      <stop offset="15%" stop-color="#61a345" />
+      <stop offset="30%" stop-color="#569145" />
+      <stop offset="50%" stop-color="#497d44" />
+      <stop offset="70%" stop-color="#417042" />
+      <stop offset="100%" stop-color="#3b6841" />
     </linearGradient>
   </defs>
   <g fill="url(#bb-brand-grad)" fill-rule="evenodd">

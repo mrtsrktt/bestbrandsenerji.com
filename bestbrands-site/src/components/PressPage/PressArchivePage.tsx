@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CustomEase } from 'gsap/CustomEase';
-import { getPressDetailUrl, getPublishedPressNews } from '../../data/pressNews';
+import { getPublishedPressNews } from '../../data/pressNews';
 import styles from './PressPage.module.css';
 
 gsap.registerPlugin(ScrollTrigger, CustomEase);
@@ -16,9 +16,43 @@ const ArrowUpRight = () => (
   </svg>
 );
 
-export function PressArchivePage() {
+interface PressArchivePageProps {
+  initialSlug?: string;
+}
+
+export function PressArchivePage({ initialSlug }: PressArchivePageProps) {
   const feedRef = useRef<HTMLDivElement>(null);
   const items = getPublishedPressNews();
+
+  useEffect(() => {
+    document.title = 'Basın Odası | Best Brands Enerji';
+  }, []);
+
+  useEffect(() => {
+    const scrollToHashTarget = (rawSlug?: string) => {
+      const slug = rawSlug ?? decodeURIComponent(window.location.hash.replace(/^#/, ''));
+      if (!slug) return;
+      const targetEl = document.getElementById(slug);
+      if (!targetEl) return;
+      targetEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+      ScrollTrigger.refresh();
+    };
+
+    if (initialSlug) {
+      window.history.replaceState(null, '', `/basin-odasi/#${initialSlug}`);
+    }
+
+    const raf = requestAnimationFrame(() => {
+      scrollToHashTarget(initialSlug);
+    });
+
+    const onHashChange = () => scrollToHashTarget();
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('hashchange', onHashChange);
+    };
+  }, [initialSlug]);
 
   useLayoutEffect(() => {
     const media = gsap.matchMedia();
@@ -93,11 +127,12 @@ export function PressArchivePage() {
         <div ref={feedRef} className={styles.feed}>
           {items.map((item, index) => {
             const isReversed = index % 2 === 1;
-            const detailUrl = getPressDetailUrl(item.slug);
             const isContain = item.imageFit === 'contain';
+            const isPoster = item.imageFit === 'poster';
 
             return (
               <article
+                id={item.slug}
                 key={item.id}
                 data-press-row
                 className={`${styles.storyRow} ${isReversed ? styles.storyRowReversed : ''}`}
@@ -114,42 +149,48 @@ export function PressArchivePage() {
                     )}
                   </div>
 
-                  <a href={detailUrl} className={styles.storyTitleLink} data-press-copy>
-                    <h2 className={styles.storyTitle}>{item.title}</h2>
-                  </a>
+                  <h2 className={styles.storyTitle} data-press-copy>
+                    {item.title}
+                  </h2>
 
-                  <p className={styles.storySummary} data-press-copy>
-                    {item.summary}
-                  </p>
+                  <div className={styles.storyBody} data-press-copy>
+                    {item.content.map((paragraph, pIndex) => (
+                      <p key={pIndex} className={styles.storyParagraph}>
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
 
-                  <a
-                    href={detailUrl}
-                    className={styles.inspectLink}
-                    data-press-copy
-                    aria-label={`${item.title} — Haberi İncele`}
-                  >
-                    <span>Haberi İncele</span>
-                    <ArrowUpRight />
-                  </a>
+                  {item.sourceUrl && (
+                    <div className={styles.storySource} data-press-copy>
+                      <a
+                        href={item.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.sourceLink}
+                      >
+                        <span>{item.sourceLabel ?? 'Resmî Kaynağı Görüntüle'}</span>
+                        <ArrowUpRight />
+                      </a>
+                    </div>
+                  )}
                 </div>
 
-                <div className={styles.storyMedia} data-press-media>
-                  <a
-                    href={detailUrl}
-                    className={styles.mediaLink}
-                    tabIndex={-1}
-                    aria-hidden="true"
-                  >
+                <figure className={styles.storyMedia} data-press-media>
+                  <div className={`${styles.mediaFrame} ${isPoster ? styles.mediaFramePoster : ''}`}>
                     <img
                       src={item.image}
                       alt={item.imageAlt}
-                      className={`${styles.mediaImage} ${isContain ? styles.mediaImageContain : ''}`}
-                      style={!isContain && item.imagePosition ? { objectPosition: item.imagePosition } : undefined}
+                      className={`${styles.mediaImage} ${isContain ? styles.mediaImageContain : ''} ${isPoster ? styles.mediaImagePoster : ''}`}
+                      style={!isContain && !isPoster && item.imagePosition ? { objectPosition: item.imagePosition } : undefined}
                       loading={index === 0 ? 'eager' : 'lazy'}
                       decoding="async"
                     />
-                  </a>
-                </div>
+                  </div>
+                  {item.imageCaption && (
+                    <figcaption className={styles.mediaCaption}>{item.imageCaption}</figcaption>
+                  )}
+                </figure>
               </article>
             );
           })}

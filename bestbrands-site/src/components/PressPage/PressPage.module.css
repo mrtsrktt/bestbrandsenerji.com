@@ -1,10 +1,10 @@
 .page {
-  background: #f7f7f3;
+  background: #ffffff;
   color: #06184f;
 }
 
 /* ============================================================
-   ORTAK HERO (Arşiv & Detay Üst Alanı)
+   BASIN ODASI HERO
    ============================================================ */
 .photoHero {
   background-color: #061637;
@@ -17,25 +17,10 @@
   padding: calc(var(--header-height, 90px) + clamp(42px, 7vw, 110px)) 0 clamp(50px, 8vw, 120px);
 }
 
-.detailHero {
-  padding: calc(var(--header-height, 90px) + clamp(34px, 5vw, 72px)) 0 clamp(44px, 6vw, 84px);
-  background-position: 75% center;
-  background-image:
-    linear-gradient(90deg, rgba(6, 22, 55, 0.68) 0%, rgba(6, 22, 55, 0.36) 54%, rgba(6, 22, 55, 0.1) 86%),
-    url('/assets/heroes/basin-odasi.webp');
-}
-
 @media (max-width: 768px) {
   .photoHero {
     background-image:
       linear-gradient(90deg, rgba(6, 22, 55, 0.52) 0%, rgba(6, 22, 55, 0.22) 52%, rgba(6, 22, 55, 0) 80%),
-      url('/assets/heroes/basin-odasi.webp');
-    background-position: 78% center;
-  }
-
-  .detailHero {
-    background-image:
-      linear-gradient(90deg, rgba(6, 22, 55, 0.78) 0%, rgba(6, 22, 55, 0.52) 64%, rgba(6, 22, 55, 0.2) 100%),
       url('/assets/heroes/basin-odasi.webp');
     background-position: 78% center;
   }
@@ -57,23 +42,28 @@
 
 .heroTitle {
   max-width: 18ch;
+  font-family: var(--heading-font-family);
   font-size: clamp(38px, 5.8vw, 84px);
-  line-height: 1.04;
-  letter-spacing: -0.05em;
-  font-weight: 550;
+  line-height: var(--heading-line-height-display);
+  letter-spacing: var(--heading-letter-spacing-display);
+  font-weight: var(--heading-font-weight);
+  font-style: var(--heading-font-style);
+  color: var(--heading-color-light);
   margin: 0;
   overflow-wrap: break-word;
   text-wrap: balance;
 }
 
 .heroTitle em {
-  font-family: var(--font-italic);
-  font-style: italic;
-  font-weight: 500;
+  font-family: inherit;
+  font-style: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  color: inherit;
 }
 
 /* ============================================================
-   BASIN ODASI ARŞİVİ — DÖNÜŞÜMLÜ %50 / %50 EDİTORYAL DÜZEN
+   BASIN ODASI — DÖNÜŞÜMLÜ %50 / %50 TAM İÇERİKLİ EDİTORYAL DÜZEN
    ============================================================ */
 .layout {
   width: min(1360px, 90%);
@@ -93,6 +83,7 @@
   align-items: center;
   padding: clamp(44px, 5.6vw, 78px) 0;
   border-bottom: 1px solid rgba(6, 24, 79, 0.13);
+  scroll-margin-top: calc(var(--header-height, 96px) + 24px);
 }
 
 .storyRow:first-child {
@@ -114,6 +105,7 @@
 
 .storyMedia {
   order: 2;
+  margin: 0;
   min-width: 0;
 }
 
@@ -159,68 +151,66 @@
   font-weight: 500;
 }
 
-.storyTitleLink {
-  color: inherit;
-  text-decoration: none;
-  display: block;
-}
-
 .storyTitle {
-  margin: 0 0 20px;
+  margin: 0 0 22px;
+  font-family: var(--heading-font-family);
   font-size: clamp(26px, 2.75vw, 40px);
-  line-height: 1.13;
-  letter-spacing: -0.035em;
-  font-weight: 500;
-  color: #06184f;
+  line-height: var(--heading-line-height-sub);
+  letter-spacing: var(--heading-letter-spacing-sub);
+  font-weight: var(--heading-font-weight);
+  font-style: var(--heading-font-style);
+  color: var(--heading-color-dark);
   text-wrap: balance;
-  transition: color 200ms ease;
 }
 
-.storyRow:hover .storyTitle {
-  color: #0d2b7a;
+.storyBody {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-width: 58ch;
 }
 
-.storySummary {
-  margin: 0 0 28px;
-  max-width: 56ch;
+.storyParagraph {
+  margin: 0;
   font-size: 1.03125rem;
-  line-height: 1.72;
+  line-height: 1.74;
   color: #36455e;
 }
 
-.inspectLink {
+.storySource {
+  margin-top: 22px;
+}
+
+.sourceLink {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  color: #216742;
   font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: #06184f;
-  padding-bottom: 5px;
-  border-bottom: 1px solid #216742;
+  letter-spacing: 0.01em;
   text-decoration: none;
-  transition: color 200ms ease, border-color 200ms ease;
+  border-bottom: 1px solid rgba(33, 103, 66, 0.4);
+  padding-bottom: 4px;
+  transition: color 180ms ease, border-color 180ms ease;
 }
 
-.inspectLink svg {
-  width: 16px;
-  height: 16px;
-  transition: transform 320ms cubic-bezier(0.28, 0.11, 0.32, 1);
+.sourceLink:hover {
+  color: #0d5932;
+  border-bottom-color: #0d5932;
 }
 
-.storyRow:hover .inspectLink,
-.inspectLink:hover {
-  color: #117342;
-  border-bottom-color: #117342;
+.sourceLink svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 260ms cubic-bezier(0.28, 0.11, 0.32, 1);
 }
 
-.storyRow:hover .inspectLink svg,
-.inspectLink:hover svg {
-  transform: translate(3px, -3px);
+.sourceLink:hover svg {
+  transform: translate(2px, -2px);
 }
 
-.mediaLink {
-  display: block;
+.mediaFrame {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10.5;
@@ -233,8 +223,7 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 45%;
-  transition: transform 680ms cubic-bezier(0.28, 0.11, 0.32, 1);
-  will-change: transform;
+  display: block;
 }
 
 .mediaImageContain {
@@ -244,8 +233,21 @@
   background: #edf0ed;
 }
 
-.storyRow:hover .mediaImage {
-  transform: scale(1.03);
+.mediaFramePoster {
+  background: linear-gradient(135deg, #011456 0%, #01206b 100%);
+}
+
+.mediaImagePoster {
+  object-fit: contain;
+  object-position: center;
+}
+
+.mediaCaption {
+  margin-top: 10px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: #5b6b63;
 }
 
 /* Mobil ve küçük tablet: Tüm haberlerde görsel üstte, metin altta tek sütun */
@@ -275,302 +277,15 @@
     font-size: clamp(23px, 6vw, 31px);
   }
 
-  .storySummary {
-    margin-bottom: 20px;
+  .storyBody {
+    gap: 12px;
+  }
+
+  .storyParagraph {
     font-size: 0.985rem;
   }
-}
 
-/* ============================================================
-   HABER DETAY SAYFASI (/basin-odasi/:slug/)
-   ============================================================ */
-.backLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: #bde4c8;
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-decoration: none;
-  margin-bottom: clamp(22px, 3vw, 34px);
-  transition: color 180ms ease;
-}
-
-.backLink svg {
-  width: 16px;
-  height: 16px;
-  transition: transform 240ms ease;
-}
-
-.backLink:hover {
-  color: #ffffff;
-}
-
-.backLink:hover svg {
-  transform: translateX(-3px);
-}
-
-.detailMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #bde4c8;
-  font-weight: 600;
-}
-
-.detailMetaSep {
-  opacity: 0.5;
-}
-
-.detailMetaDate {
-  color: rgba(255, 255, 255, 0.82);
-  font-weight: 500;
-}
-
-.detailTitle {
-  max-width: 22ch;
-  margin: 0;
-  font-size: clamp(30px, 4.3vw, 58px);
-  line-height: 1.07;
-  letter-spacing: -0.042em;
-  font-weight: 550;
-  color: #ffffff;
-  overflow-wrap: break-word;
-  text-wrap: balance;
-}
-
-.detailLayout {
-  width: min(1360px, 90%);
-  margin-inline: auto;
-  padding: clamp(36px, 5vw, 64px) 0 clamp(72px, 8vw, 116px);
-}
-
-.detailFigure {
-  margin: 0 0 clamp(32px, 4.5vw, 52px);
-  max-width: 1020px;
-}
-
-.detailMediaFrame {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: #eaece9;
-}
-
-.detailCaption {
-  margin-top: 10px;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  letter-spacing: 0.01em;
-  color: #5b6b63;
-}
-
-.detailImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 45%;
-}
-
-.detailImageContain {
-  object-fit: contain;
-  object-position: center;
-  padding: 10%;
-  background: #edf0ed;
-}
-
-.detailBody {
-  max-width: 760px;
-}
-
-.detailParagraph {
-  margin: 0 0 22px;
-  font-size: 1.09375rem;
-  line-height: 1.82;
-  color: #162447;
-}
-
-.detailParagraph:first-child {
-  font-size: 1.1875rem;
-  line-height: 1.74;
-  color: #06184f;
-  font-weight: 450;
-}
-
-.sourceBox {
-  margin-top: 34px;
-  padding-top: 22px;
-  border-top: 1px solid rgba(6, 24, 79, 0.12);
-}
-
-.sourceLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: #216742;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(33, 103, 66, 0.45);
-  padding-bottom: 4px;
-  transition: color 180ms ease, border-color 180ms ease;
-}
-
-.sourceLink:hover {
-  color: #0d5932;
-  border-bottom-color: #0d5932;
-}
-
-.sourceLink svg {
-  width: 15px;
-  height: 15px;
-}
-
-/* Alt Bölüm: Diğer Haberler */
-.relatedSection {
-  margin-top: clamp(56px, 7vw, 92px);
-  padding-top: clamp(40px, 5vw, 60px);
-  border-top: 1px solid rgba(6, 24, 79, 0.14);
-}
-
-.relatedHeader {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: clamp(28px, 3.5vw, 40px);
-}
-
-.relatedTitle {
-  margin: 0;
-  font-size: clamp(24px, 3vw, 36px);
-  line-height: 1.12;
-  letter-spacing: -0.035em;
-  font-weight: 500;
-  color: #06184f;
-}
-
-.relatedTitle em {
-  font-family: var(--font-italic);
-  font-style: italic;
-  font-weight: 500;
-}
-
-.allNewsLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.875rem;
-  font-weight: 550;
-  color: #06184f;
-  text-decoration: none;
-  transition: color 180ms ease;
-}
-
-.allNewsLink:hover {
-  color: #117342;
-}
-
-.allNewsLink svg {
-  width: 15px;
-  height: 15px;
-}
-
-.relatedGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(24px, 2.5vw, 36px);
-}
-
-.relatedItem {
-  display: flex;
-  flex-direction: column;
-  text-decoration: none;
-  color: inherit;
-  min-width: 0;
-}
-
-.relatedThumb {
-  width: 100%;
-  aspect-ratio: 16 / 10.5;
-  overflow: hidden;
-  background: #eaece9;
-  margin-bottom: 18px;
-}
-
-.relatedThumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 45%;
-  transition: transform 600ms cubic-bezier(0.28, 0.11, 0.32, 1);
-}
-
-.relatedThumb .mediaImageContain {
-  object-fit: contain;
-  padding: 13%;
-}
-
-.relatedItem:hover .relatedThumb img {
-  transform: scale(1.035);
-}
-
-.relatedItemTitle {
-  margin: 0 0 16px;
-  font-size: clamp(19px, 1.55vw, 23px);
-  line-height: 1.24;
-  letter-spacing: -0.025em;
-  font-weight: 500;
-  color: #06184f;
-  text-wrap: balance;
-}
-
-.relatedRead {
-  margin-top: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #216742;
-}
-
-.relatedRead svg {
-  width: 15px;
-  height: 15px;
-  transition: transform 280ms cubic-bezier(0.28, 0.11, 0.32, 1);
-}
-
-.relatedItem:hover .relatedRead svg {
-  transform: translate(3px, -3px);
-}
-
-@media (max-width: 900px) {
-  .relatedGrid {
-    grid-template-columns: 1fr;
-    gap: 36px;
+  .storySource {
+    margin-top: 18px;
   }
-}
-
-.notFoundBox {
-  padding: 48px 0;
-  max-width: 560px;
-}
-
-.notFoundBox h2 {
-  font-size: clamp(24px, 3vw, 34px);
-  font-weight: 500;
-  margin: 0 0 14px;
-}
-
-.notFoundBox p {
-  color: #36455e;
-  margin: 0 0 24px;
-  line-height: 1.7;
 }

@@ -29,8 +29,8 @@ export const siteConfig = {
     height: 82,
   },
   hero: {
-    videoSrc: '/assets/bestbrands-hero-v6.mp4',
-    posterSrc: '/assets/bestbrands-hero-v6-poster.webp',
+    videoSrc: '/assets/bestbrands-hero-v10.mp4',
+    posterSrc: '/assets/bestbrands-hero-v7-poster.webp',
     accessibleTitle: 'Best Brands Enerji - Yenilenebilir Enerji ve Geleceğin Altyapı Yatırımları',
     playbackSettings: {
       muted: true,

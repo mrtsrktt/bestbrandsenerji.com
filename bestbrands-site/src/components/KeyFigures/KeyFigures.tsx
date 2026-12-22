@@ -12,11 +12,23 @@ import styles from './KeyFigures.module.css';
 // - 2025 Yıllık Faaliyet Raporu (yerel PDF): /belgeler/arsiv/4f525b3a5ada2275.pdf
 // - ETKB Emisyon Faktörü: https://www.enerji.gov.tr/evced-cevre-ve-iklim-turkiye-ulusal-elektrik-sebekesi-emisyon-faktoru
 // - Hane tüketimi referansı: https://enerji.gov.tr/haber-detay?id=31679
-const figures = [
-  { value: '6', unit: ' ilde', label: 'Güneş enerjisi üretimi' },
-  { value: '14', label: 'Araç muayene istasyonu', detail: 'Hedeflenen başlangıç: Ağustos 2027' },
-  { value: '34.100', label: 'Hanenin yıllık elektrik tüketimine eşdeğer üretim' },
-  { value: '52.500', unit: ' ton CO₂', label: 'Tahmini yıllık şebeke emisyonu karşılığı' },
+type FigureItem = {
+  value?: string;
+  parts?: Array<{ num: string; unit: string }>;
+  label: string;
+};
+
+const figures: FigureItem[] = [
+  {
+    parts: [
+      { num: '2', unit: 'ülkede' },
+      { num: '7', unit: 'şehirde' },
+    ],
+    label: 'Güneş enerjisi üretimi',
+  },
+  { value: '14', label: 'Bölgede araç muayene istasyonu' },
+  { value: '+35.000', label: 'Haneye yıllık elektrik üretimi' },
+  { value: '+800.000', label: 'Geleceğimize ortak olan hissedarlarımız' },
 ];
 
 export function KeyFigures() {
@@ -58,40 +70,27 @@ export function KeyFigures() {
       data-header-theme={!isBlue ? 'dark' : undefined}
     >
       <div className={styles.heading}>
-        <p className={styles.topic}>Rakamlarla Best Brands</p>
         <h2 id="key-figures-title" className={styles.title}>
-          Geleceğe güç veren yatırımlar,<br />
-          değer yaratan rakamlar
+          Rakamlarla Best Brands
         </h2>
       </div>
       <dl className={styles.grid}>
-        {figures.map(({ value, unit, label, detail }) => (
+        {figures.map(({ value, parts, label }) => (
           <div className={styles.item} key={label}>
             <dt className={styles.label}>{label}</dt>
-            <dd className={styles.value}>{value}{unit && <span>{unit}</span>}</dd>
-            {detail && <dd className={styles.detail}>{detail}</dd>}
+            <dd className={`${styles.value} ${parts ? styles.compound : ''}`}>
+              {parts
+                ? parts.map(({ num, unit }) => (
+                    <span className={styles.part} key={unit}>
+                      {num}
+                      <span className={styles.unit}>{unit}</span>
+                    </span>
+                  ))
+                : value}
+            </dd>
           </div>
         ))}
       </dl>
-      <p className={styles.note}>
-        *{' '}
-        <a
-          href="/belgeler/arsiv/4f525b3a5ada2275.pdf"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          2025 yılı gerçekleşen elektrik üretimi
-        </a>{' '}
-        esas alınmıştır. Hane eşdeğeri yıllık 2.400 kWh tüketim varsayımıyla, emisyon karşılığı ise{' '}
-        <a
-          href="https://www.enerji.gov.tr/evced-cevre-ve-iklim-turkiye-ulusal-elektrik-sebekesi-emisyon-faktoru"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          ETKB’nin 2024 yılı birleşik marj emisyon faktörüyle
-        </a>{' '}
-        hesaplanmıştır. Değerler tahminidir ve doğrulanmış emisyon azaltımını ifade etmez.
-      </p>
     </section>
   );
 }

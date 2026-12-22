@@ -19,8 +19,10 @@ export function PressRoom() {
             <h2 id="press-title">Basın <em>odası.</em></h2>
           </div>
           <div className={styles.intro}>
-            <p>Yatırımlarımızdan, iş birliklerimizden<br />ve büyüme yolculuğumuzdan.</p>
-            <a href="/basin-odasi/">Tüm haberleri keşfedin <Arrow /></a>
+            <a href="/basin-odasi/" className={styles.allLink}>
+              <span>Tüm haberleri keşfedin</span>
+              <Arrow />
+            </a>
           </div>
         </header>
 

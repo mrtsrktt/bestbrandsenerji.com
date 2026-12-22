@@ -1,15 +1,13 @@
+import { useEffect, useState } from 'react';
 import { siteConfig } from '../../config/siteConfig';
-import { getActiveNavSection, type NavSectionId } from '../../data/navigationData';
+import { corporateData } from '../../data/navigationData';
 import styles from './Footer.module.css';
 
-const footerNavigation: { id: NavSectionId; label: string; href: string }[] = [
-  { id: 'kurumsal', label: 'Kurumsal', href: '/kurumsal/' },
-  { id: 'yatirimlarimiz', label: 'Yatırımlarımız', href: '/yatirimlarimiz/' },
-  { id: 'yatirimci-iliskileri', label: 'Yatırımcı İlişkileri', href: '/yatirimci-iliskileri/' },
-  { id: 'kurumsal-yonetim', label: 'Kurumsal Yönetim', href: '/kurumsal-yonetim/' },
-  { id: 'basin-odasi', label: 'Basın Odası', href: '/basin-odasi/' },
-  { id: 'iletisim', label: 'İletişim', href: '/iletisim/' },
-];
+const footerNavigation = corporateData.links.map(link => ({
+  id: link.id,
+  label: link.label,
+  href: link.url ?? `/kurumsal/#${link.id}`,
+}));
 
 const legalLinks = [
   { label: 'Gizlilik ve Güvenlik', path: '/gizlilik-ve-guvenlik-politikasi/' },
@@ -23,8 +21,19 @@ interface FooterProps {
 }
 
 export function Footer({ compact = false }: FooterProps) {
-  const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
-  const activeSection = getActiveNavSection(currentPath);
+  const [currentHash, setCurrentHash] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.hash.replace(/^#/, '') : '',
+  );
+
+  useEffect(() => {
+    const onHashChange = () => setCurrentHash(window.location.hash.replace(/^#/, ''));
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const isCorporatePath =
+    typeof window !== 'undefined' &&
+    window.location.pathname.replace(/\/+$/, '') === '/kurumsal';
 
   return (
     <footer className={`${styles.footer}${compact ? ` ${styles.compact}` : ''}`} id="footer" data-header-theme="dark">
@@ -42,16 +51,16 @@ export function Footer({ compact = false }: FooterProps) {
               />
             </a>
 
-            <nav className={styles.footerNav} aria-label="Alt menü">
+            <nav className={styles.footerNav} aria-label="Kurumsal alt menü">
               <ul className={styles.footerNavList}>
                 {footerNavigation.map(link => {
-                  const isActive = activeSection === link.id;
+                  const isActive = isCorporatePath && currentHash === link.id;
                   return (
                     <li key={link.id}>
                       <a
                         href={link.href}
                         className={`${styles.footerNavLink}${isActive ? ` ${styles.footerNavLinkActive}` : ''}`}
-                        aria-current={isActive ? 'page' : undefined}
+                        aria-current={isActive ? 'location' : undefined}
                       >
                         {link.label}
                       </a>
@@ -72,21 +81,9 @@ export function Footer({ compact = false }: FooterProps) {
               </div>
 
               <div className={`${styles.contactBlock} ${styles.infoBlock}`}>
-                <a
-                  className={styles.address}
-                  href="https://maps.google.com/?q=Kavac%C4%B1k%2C+Beykoz%2C+%C4%B0stanbul"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Kavacık, Beykoz, İstanbul konumunu haritada aç"
-                >
-                  <svg viewBox="0 0 20 20" aria-hidden="true">
-                    <path d="M5 15 15 5M6 5h9v9" />
-                  </svg>
-                  <span>Kavacık / Beykoz / İstanbul</span>
-                </a>
-                <a className={styles.phone} href={`tel:${siteConfig.contact.phoneRaw}`}>
-                  {siteConfig.contact.phone}
-                </a>
+                <address className={styles.address}>
+                  {siteConfig.contact.address}
+                </address>
               </div>
 
               <nav className={styles.socialLinks} aria-label="Sosyal medya">

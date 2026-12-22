@@ -14,6 +14,21 @@ export function ContactCta() {
   useLayoutEffect(() => {
     const media = gsap.matchMedia();
     let disposed = false;
+    let refreshRaf = 0;
+
+    const scheduleRefresh = () => {
+      if (disposed || refreshRaf) return;
+      refreshRaf = requestAnimationFrame(() => {
+        refreshRaf = 0;
+        if (!disposed) ScrollTrigger.refresh();
+      });
+    };
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleRefresh) : null;
+    if (resizeObserver && document.body) {
+      resizeObserver.observe(document.body);
+    }
 
     document.fonts.ready.then(() => {
       if (disposed) return;
@@ -22,8 +37,30 @@ export function ContactCta() {
         const section = sectionRef.current;
         if (!section) return;
 
+        const img = section.querySelector<HTMLImageElement>('img');
+        if (img) {
+          gsap.fromTo(
+            img,
+            { yPercent: -14, willChange: 'transform', force3D: true },
+            {
+              yPercent: 14,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: section,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        }
+
         const title = section.querySelector('h2');
-        if (!title) return;
+        if (!title) {
+          scheduleRefresh();
+          return;
+        }
 
         const titleSplit = SplitText.create(title, {
           type: 'lines,chars',
@@ -53,13 +90,15 @@ export function ContactCta() {
           },
         });
 
-        ScrollTrigger.refresh();
+        scheduleRefresh();
         return () => titleSplit.revert();
       }, sectionRef);
     });
 
     return () => {
       disposed = true;
+      if (refreshRaf) cancelAnimationFrame(refreshRaf);
+      resizeObserver?.disconnect();
       media.revert();
     };
   }, []);

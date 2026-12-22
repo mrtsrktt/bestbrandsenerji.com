@@ -1,4 +1,4 @@
-.strip { color: #fff; background: #f5f7f6; padding: 0 max(64px, calc((100% - 1200px) / 2)) 72px; }
+.strip { color: #fff; background: #ffffff; padding: 0 max(64px, calc((100% - 1200px) / 2)) 72px; }
 .container { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: fit-content; max-width: 100%; padding: 20px 26px; margin: 0; background: #06184f; border-radius: 3px; }
 .values { display: flex; align-items: center; gap: 20px; font-size: 14px; line-height: 1.5; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .chartIcon { width: 21px; height: 21px; color: #c5b276; flex-shrink: 0; }
