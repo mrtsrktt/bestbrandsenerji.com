@@ -335,6 +335,7 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const pinsRef = useRef<Array<HTMLButtonElement | null>>([]);
   const animationRef = useRef({ start: 0, playing: false, completed: false });
+  const wakeRenderRef = useRef<() => void>(() => {});
   const [assetsReady, setAssetsReady] = useState(false);
   const [playId, setPlayId] = useState(0);
   const [stage, setStage] = useState<'idle' | 'flight' | 'network' | 'complete'>('idle');
@@ -377,6 +378,7 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
     setPlayId((value) => value + 1);
     setStage('flight');
     animationRef.current = { start: performance.now(), playing: true, completed: false };
+    wakeRenderRef.current();
   }, [assetsReady]);
 
   const clearHoverCloseTimer = useCallback(() => {
@@ -519,15 +521,25 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
       section = sectionRef.current;
     if (!host || !section) return;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.AgXToneMapping;
-    renderer.toneMappingExposure = 1.13;
+    renderer.toneMappingExposure = 1.18;
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene(),
       camera = new THREE.PerspectiveCamera(36, 1, 0.01, 80),
       loader = new THREE.TextureLoader();
+
+    const maxAnisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    const scheduleIdle = (cb: () => void) => {
+      if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+        const id = (window as Window & { requestIdleCallback: (fn: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(cb, { timeout: 600 });
+        return () => (window as Window & { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(id);
+      }
+      const id = setTimeout(cb, 80);
+      return () => clearTimeout(id);
+    };
 
     const geo = (lat: number, lon: number) =>
       new THREE.Vector3(
@@ -536,20 +548,50 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
         -Math.cos((lat * Math.PI) / 180) * Math.sin((lon * Math.PI) / 180)
       ).normalize();
 
-    // The WebGL globe is the intro. Only its own texture is essential.
+    // The WebGL globe is the intro. Decode off-thread & pre-warm GPU during idle so scrolling into view never stutters.
     let disposed = false;
-    const allowFlight = () => {
-      if (!disposed) setAssetsReady(true);
+    const cancelWarmups: Array<() => void> = [];
+    let lastView = '';
+    const warmTexture = (texture: THREE.Texture, onWarm?: () => void) => {
+      const img = texture.image as HTMLImageElement | undefined;
+      const runUpload = () => {
+        if (disposed) return;
+        const cancel = scheduleIdle(() => {
+          if (disposed) return;
+          renderer.initTexture(texture);
+          onWarm?.();
+        });
+        cancelWarmups.push(cancel);
+      };
+      if (img && typeof img.decode === 'function') {
+        img.decode().then(runUpload, runUpload);
+      } else {
+        runUpload();
+      }
     };
-    const earthTexture = loader.load('/assets/earth-day-8k.jpg', allowFlight, undefined, allowFlight);
+
+    const allowFlight = () => {
+      if (disposed) return;
+      warmTexture(earthTexture, () => {
+        if (disposed) return;
+        lastView = '';
+        renderer.compile(scene, camera);
+        renderer.render(scene, camera);
+        setAssetsReady(true);
+        if (visibility.current) wakeRenderRef.current();
+      });
+    };
+    const earthTexture = loader.load('/assets/earth-day-8k.jpg', allowFlight, undefined, () => {
+      if (!disposed) setAssetsReady(true);
+    });
     earthTexture.colorSpace = THREE.SRGBColorSpace;
-    earthTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    earthTexture.anisotropy = maxAnisotropy;
     earthTexture.minFilter = THREE.LinearMipmapLinearFilter;
     earthTexture.magFilter = THREE.LinearFilter;
     earthTexture.generateMipmaps = true;
 
     const earth = new THREE.Mesh(
-      new THREE.SphereGeometry(1, 256, 192),
+      new THREE.SphereGeometry(1, 96, 72),
       new THREE.MeshPhysicalMaterial({
         map: earthTexture,
         roughness: 0.67,
@@ -560,15 +602,18 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
     );
     scene.add(earth);
 
-    let lastView = '';
-    const detailTexture = loader.load('/assets/turkey-satellite.jpg', () => { lastView = ''; });
+    const detailTexture = loader.load('/assets/turkey-satellite.jpg', () => {
+      warmTexture(detailTexture, () => {
+        lastView = '';
+      });
+    });
     detailTexture.colorSpace = THREE.SRGBColorSpace;
-    detailTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    detailTexture.anisotropy = maxAnisotropy;
     detailTexture.minFilter = THREE.LinearMipmapLinearFilter;
     detailTexture.magFilter = THREE.LinearFilter;
 
-    const patchColumns = 184,
-      patchRows = 88,
+    const patchColumns = 96,
+      patchRows = 48,
       patchPositions: number[] = [],
       patchUvs: number[] = [],
       patchIndices: number[] = [];
@@ -681,19 +726,23 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
     const locationVectors = LOCATIONS.map((location) => geo(location.lat, location.lon).multiplyScalar(1.012));
     const visibility = { current: false };
     let raf = 0,
-      lastStage = 'idle';
+      lastStage = 'idle',
+      pinsWereVisible = false;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visibility.current = entry.isIntersecting;
-      },
-      { threshold: 0.12 }
-    );
-    observer.observe(section);
+    const identityQuat = new THREE.Quaternion();
+    const yAxis = new THREE.Vector3(0, 1, 0);
+    const scratchQuat = new THREE.Quaternion();
+    const scratchDir = new THREE.Vector3();
+    const scratchCamFacing = new THREE.Vector3();
+    const scratchWorld = new THREE.Vector3();
+    const scratchWorldNorm = new THREE.Vector3();
+    const scratchProjected = new THREE.Vector3();
+    const scratchCurrent = new THREE.Vector3();
 
     const resize = () => {
       lastView = '';
       const { width, height } = section.getBoundingClientRect();
+      if (width <= 0 || height <= 0) return;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
@@ -703,10 +752,10 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
     resize();
 
     const render = (now: number) => {
+      raf = 0;
       const animation = animationRef.current;
       if (!visibility.current && !animation.playing) {
         lastView = '';
-        raf = requestAnimationFrame(render);
         return;
       }
       let flight = animation.completed ? 1 : 0,
@@ -732,9 +781,9 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
       const idleTurn = animation.playing || animation.completed ? 0 : Math.sin(now * 0.00012) * 0.022;
 
       if (animation.playing || !animation.completed) {
-        const rotation = new THREE.Quaternion().slerpQuaternions(new THREE.Quaternion(), flightRotation, orbit);
-        const direction = startDirection.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), idleTurn).applyQuaternion(rotation);
-        camera.position.copy(direction).multiplyScalar(THREE.MathUtils.lerp(3.28, 1.27, dolly));
+        scratchQuat.slerpQuaternions(identityQuat, flightRotation, orbit);
+        scratchDir.copy(startDirection).applyAxisAngle(yAxis, idleTurn).applyQuaternion(scratchQuat);
+        camera.position.copy(scratchDir).multiplyScalar(THREE.MathUtils.lerp(3.28, 1.27, dolly));
         camera.up.set(Math.sin(flight * Math.PI) * 0.055, 1, Math.sin(flight * Math.PI * 2) * 0.012).normalize();
         camera.lookAt(0, 0, 0);
       }
@@ -743,9 +792,8 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
         controls.update();
         if (!userTurning && !selectedLocationIdRef.current && now > returnAt) {
           const radius = THREE.MathUtils.lerp(camera.position.length(), 1.27, 0.035);
-          const current = camera.position.clone().normalize();
-          current.lerp(turkeyDirection, 0.035).normalize();
-          camera.position.copy(current.multiplyScalar(radius));
+          scratchCurrent.copy(camera.position).normalize().lerp(turkeyDirection, 0.035).normalize();
+          camera.position.copy(scratchCurrent.multiplyScalar(radius));
           camera.lookAt(0, 0, 0);
         }
       }
@@ -762,19 +810,30 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
         section.style.setProperty('--network', network.toFixed(4));
       }
 
-      const cameraFacing = camera.position.clone().normalize();
-      locationVectors.forEach((local, index) => {
-        const element = pinsRef.current[index];
-        if (!element) return;
-        const world = local.clone().applyEuler(earth.rotation);
-        const facing = world.clone().normalize().dot(cameraFacing);
-        const projected = world.clone().project(camera);
-        const visible = network > 0.02 && facing > 0.28 && Math.abs(projected.x) < 1.08 && Math.abs(projected.y) < 1.08;
-        element.style.left = `${(projected.x * 0.5 + 0.5) * 100}%`;
-        element.style.top = `${(-projected.y * 0.5 + 0.5) * 100}%`;
-        element.style.visibility = visible ? 'visible' : 'hidden';
-        element.style.opacity = visible ? String(Math.min(1, network * 3)) : '0';
-      });
+      if (network > 0.02) {
+        pinsWereVisible = true;
+        scratchCamFacing.copy(camera.position).normalize();
+        locationVectors.forEach((local, index) => {
+          const element = pinsRef.current[index];
+          if (!element) return;
+          scratchWorld.copy(local).applyEuler(earth.rotation);
+          const facing = scratchWorldNorm.copy(scratchWorld).normalize().dot(scratchCamFacing);
+          scratchProjected.copy(scratchWorld).project(camera);
+          const visible = facing > 0.28 && Math.abs(scratchProjected.x) < 1.08 && Math.abs(scratchProjected.y) < 1.08;
+          element.style.left = `${(scratchProjected.x * 0.5 + 0.5) * 100}%`;
+          element.style.top = `${(-scratchProjected.y * 0.5 + 0.5) * 100}%`;
+          element.style.visibility = visible ? 'visible' : 'hidden';
+          element.style.opacity = visible ? String(Math.min(1, network * 3)) : '0';
+        });
+      } else if (pinsWereVisible) {
+        pinsWereVisible = false;
+        locationVectors.forEach((_, index) => {
+          const element = pinsRef.current[index];
+          if (!element) return;
+          element.style.visibility = 'hidden';
+          element.style.opacity = '0';
+        });
+      }
 
       const selectedId = selectedLocationIdRef.current;
       const cardAnchor = cardAnchorRef.current;
@@ -783,10 +842,11 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
         if (selectedIndex !== -1) {
           const local = locationVectors[selectedIndex];
           const pin = LOCATIONS[selectedIndex];
-          const world = local.clone().applyEuler(earth.rotation);
-          const facing = world.clone().normalize().dot(cameraFacing);
-          const projected = world.clone().project(camera);
-          const visible = network > 0.02 && facing > 0.28 && Math.abs(projected.x) < 1.08 && Math.abs(projected.y) < 1.08;
+          scratchCamFacing.copy(camera.position).normalize();
+          scratchWorld.copy(local).applyEuler(earth.rotation);
+          const facing = scratchWorldNorm.copy(scratchWorld).normalize().dot(scratchCamFacing);
+          scratchProjected.copy(scratchWorld).project(camera);
+          const visible = network > 0.02 && facing > 0.28 && Math.abs(scratchProjected.x) < 1.08 && Math.abs(scratchProjected.y) < 1.08;
 
           if (!visible) {
             cardAnchor.style.opacity = '0';
@@ -798,8 +858,8 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
             const sectionRect = section.getBoundingClientRect();
             const sectionW = sectionRect.width || section.clientWidth;
             const sectionH = sectionRect.height || section.clientHeight;
-            const pinScreenX = (projected.x * 0.5 + 0.5) * sectionW + (pin.dx ?? 0);
-            const pinScreenY = (-projected.y * 0.5 + 0.5) * sectionH + (pin.dy ?? 0);
+            const pinScreenX = (scratchProjected.x * 0.5 + 0.5) * sectionW + (pin.dx ?? 0);
+            const pinScreenY = (-scratchProjected.y * 0.5 + 0.5) * sectionH + (pin.dy ?? 0);
 
             const pinEl = pinsRef.current[selectedIndex];
             let pinBounds: { left: number; right: number; centerY: number } | undefined;
@@ -858,14 +918,36 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
         if (!view || view !== lastView) renderer.render(scene, camera);
         lastView = view;
       } else lastView = '';
-      raf = requestAnimationFrame(render);
+      if (visibility.current || animationRef.current.playing) {
+        raf = requestAnimationFrame(render);
+      }
     };
 
-    raf = requestAnimationFrame(render);
+    const startLoop = () => {
+      if (disposed || raf !== 0) return;
+      raf = requestAnimationFrame(render);
+    };
+    wakeRenderRef.current = startLoop;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visibility.current = entry.isIntersecting;
+        section.dataset.inview = entry.isIntersecting ? 'true' : 'false';
+        if (entry.isIntersecting) {
+          startLoop();
+        } else {
+          lastView = '';
+        }
+      },
+      { rootMargin: '250px 0px', threshold: 0 }
+    );
+    observer.observe(section);
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(raf);
+      cancelWarmups.forEach((cancel) => cancel());
+      wakeRenderRef.current = () => {};
+      if (raf !== 0) cancelAnimationFrame(raf);
       observer.disconnect();
       ro.disconnect();
       controls.removeEventListener('start', onControlStart);
@@ -890,11 +972,13 @@ export function NetworkMap({ ready = true }: { ready?: boolean }) {
       <div className={styles.space} aria-hidden="true" />
       <div ref={canvasHostRef} className={styles.globe} aria-hidden="true" />
       <div className={styles.vignette} aria-hidden="true" />
-      <div className={styles.clouds} aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </div>
+      {stage === 'flight' && (
+        <div className={styles.clouds} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+      )}
 
       <div className={styles.globePins} aria-hidden={stage === 'idle'} key={playId}>
         {pinPositions.map((pin, index) => {

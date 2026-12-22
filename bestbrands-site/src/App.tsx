@@ -152,7 +152,7 @@ export const App: React.FC = () => {
               {isPreloaderDone && (
                 <>
                   <KeyFigures />
-                  <Suspense fallback={null}>
+                  <Suspense fallback={<div style={{ height: '100svh', minHeight: 600, background: '#010308' }} aria-hidden="true" />}>
                     <NetworkMap ready={true} />
                   </Suspense>
                   <PressRoom />
